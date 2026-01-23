@@ -1,6 +1,6 @@
 const fs = require("fs");
 
-const readTxt = async (filePath: string) => {
+export const readTxt = async (filePath: string) => {
   try {
     const data = await fs.promises.readFile(filePath, "utf-8");
     return data;
@@ -11,3 +11,4 @@ const readTxt = async (filePath: string) => {
 };
 
 module.exports = { readTxt };
+

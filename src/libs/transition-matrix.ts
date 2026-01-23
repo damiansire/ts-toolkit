@@ -5,7 +5,7 @@ interface StateData {
   amount: number;
 }
 
-class TransitionMatrix {
+export class TransitionMatrix {
   transitionMatrix: Record<string, StateData>;
   transitionMatrixProb: Record<string, Record<string, number>>;
   constructor(text: string) {
@@ -40,7 +40,7 @@ class TransitionMatrix {
       this.transitionMatrix[from].amount++;
     }
   }
-  updateTransitionProb() {}
+  updateTransitionProb() { }
   getOcurrences(from: string, to: string) {
     return this.transitionMatrix[from].states[to];
   }
@@ -56,3 +56,4 @@ class TransitionMatrix {
 }
 
 module.exports = { TransitionMatrix };
+
