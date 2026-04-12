@@ -1,2 +1,11 @@
 node_modules
 dist
+.npmrc
+*.json
+!package.json
+!tsconfig*.json
+!*lint.json
+!knip.json
+!oxlint.json
+*.log
+demo-db.json
