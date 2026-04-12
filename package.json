@@ -1,6 +1,6 @@
 {
   "name": "json-portable-db",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "High-performance file-backed JSON database with memory-first reads and atomic writes",
   "type": "module",
   "main": "./dist/index.js",
