@@ -1,10 +1,10 @@
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { mkdir, rm } from "node:fs/promises";
-import { JsonPortableDB } from "./src/index.js";
+import { JsonPortableDB } from "../../../src/index.js";
 import { performance } from "node:perf_hooks";
 
-async function runBenchmark(name, options = {}) {
+async function runBenchmark(name: string, options: Record<string, unknown> = {}) {
   const dir = join(tmpdir(), `jpdb-bench-${Math.random().toString(16).slice(2)}`);
   await mkdir(dir, { recursive: true });
   const path = join(dir, "db.json");
@@ -31,7 +31,7 @@ async function runBenchmark(name, options = {}) {
   console.log(`Flush 50k items : ${(flushEnd - flushStart).toFixed(2)} ms`);
 
   await db.disconnect();
-  await rm(dir, { recursive: true, force: true }).catch(() => {});
+  await rm(dir, { recursive: true, force: true }).catch(() => { });
 }
 
 async function main() {

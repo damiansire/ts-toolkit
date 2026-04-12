@@ -15,5 +15,5 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true
   },
-  "include": ["src/**/*.ts", "vitest.config.ts", "*.ts"]
+  "include": ["src/**/*.ts", "benchmark/**/*.ts", "vitest.config.ts", "*.ts"]
 }

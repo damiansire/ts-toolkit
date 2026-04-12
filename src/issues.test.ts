@@ -12,7 +12,6 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Collection } from "./Collection.js";
 import { JsonPortableDB } from "./index.js";
 import { Storage } from "./Storage.js";
 
@@ -30,7 +29,7 @@ describe("R1 — Data loss on unclean shutdown", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -93,7 +92,7 @@ describe("R1 — Data loss on unclean shutdown", () => {
 
     // The method should exist.
     expect(typeof (db as any).trapSignals).toBe("function");
-    
+
     // Call the method.
     (db as any).trapSignals();
 
@@ -114,7 +113,7 @@ describe("R2 — Concurrent flush race condition", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -188,7 +187,7 @@ describe("R2 — Concurrent flush race condition", () => {
     await new Promise<void>((r) => setTimeout(r, 40));
 
     // Let everything settle.
-    await manualFlush.catch(() => { });
+    await manualFlush.catch(() => {});
     await new Promise<void>((r) => setTimeout(r, 100));
 
     // BUG: We expect save() to have been called more than once, including
@@ -207,7 +206,7 @@ describe("R4 — Missing delete operation", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -279,7 +278,7 @@ describe("R5 — serialize() performs O(n log n) sort on every flush", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -351,7 +350,7 @@ describe("Additional — Mutations during in-flight async flush", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -427,7 +426,7 @@ describe("R3 — No fsync before rename (documentation test)", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -470,7 +469,7 @@ describe("R6 — Object.assign with heterogeneous shapes", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -482,7 +481,7 @@ describe("R6 — Object.assign with heterogeneous shapes", () => {
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
     // Use an open type to simulate dynamic patches.
-    const col = db.collection<{ id: number;[key: string]: any }>("items");
+    const col = db.collection<{ id: number; [key: string]: any }>("items");
 
     col.insert({ id: 1, type: "base" });
 
@@ -511,7 +510,7 @@ describe("R7 — Non-atomicity of rename on Windows", () => {
 
   afterEach(async () => {
     if (cleanup !== null) {
-      await rm(cleanup, { recursive: true, force: true }).catch(() => { });
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
       cleanup = null;
     }
   });
@@ -522,8 +521,8 @@ describe("R7 — Non-atomicity of rename on Windows", () => {
     // Node.js's "rename" maps to MoveFileExW(..., MOVEFILE_REPLACE_EXISTING) on Windows.
     // In NTFS, this is NOT atomic: there is a small window where neither the new
     // nor the old file paths exist.
-    // 
-    // This test verifies the library DOES NOT attempt a transactional NTFS API or 
+    //
+    // This test verifies the library DOES NOT attempt a transactional NTFS API or
     // Windows file-handling workaround (it relies strictly on the default fs.rename).
     expect(storageSource).toContain("rename");
 

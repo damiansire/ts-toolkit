@@ -53,7 +53,11 @@ describe("JsonPortableDB", () => {
     const saved = vi.fn();
     db.on("saved", saved);
     await db.connect();
-    db.collection<{ id: number; name: string; status: string }>("repos").insert({ id: 1, name: "x", status: "pending" });
+    db.collection<{ id: number; name: string; status: string }>("repos").insert({
+      id: 1,
+      name: "x",
+      status: "pending",
+    });
     await db.flush();
     expect(saved).toHaveBeenCalledWith({ path });
     const raw = await readFile(path, "utf8");

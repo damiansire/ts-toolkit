@@ -51,7 +51,7 @@ export class Storage {
     const tmpPath = `${this.filePath}.tmp`;
     await mkdir(dir, { recursive: true });
     const body = `${JSON.stringify(payload)}\n`;
-    
+
     const fh = await open(tmpPath, "w");
     try {
       await fh.writeFile(body, "utf8");
