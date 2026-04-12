@@ -67,6 +67,19 @@ export class Collection<T extends WithId> {
     return Promise.resolve();
   }
 
+  /**
+   * Removes a document from the collection by id.
+   * Returns true if deleted, false if it did not exist.
+   */
+  delete(id: number): boolean {
+    const deleted = this.byId.delete(id);
+    if (deleted) {
+      this.host.markDirty();
+      this.host.scheduleSave();
+    }
+    return deleted;
+  }
+
   /** Only for tests or internal serialization; does not clone values. */
   entries(): IterableIterator<T> {
     return this.byId.values();

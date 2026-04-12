@@ -81,7 +81,7 @@ describe("R1 — Data loss on unclean shutdown", () => {
     expect(disk.items[0]?.v).toBe("will-persist");
   });
 
-  it("does not install signal handlers by default (process.on hooks)", async () => {
+  it("can install signal handlers via trapSignals() to prevent data loss on SIGTERM", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
 
@@ -91,15 +91,16 @@ describe("R1 — Data loss on unclean shutdown", () => {
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
 
+    // The method should exist.
+    expect(typeof (db as any).trapSignals).toBe("function");
+    
+    // Call the method.
+    (db as any).trapSignals();
+
     const afterCount = process.listenerCount("SIGTERM");
 
-    // BUG MANIFESTED: The library does not bind 'SIGTERM' to flush/disconnect.
-    // If the process receives SIGTERM, the process will exit and pending debounced
-    // data will perish in RAM.
-    expect(afterCount).toBe(beforeCount);
-
-    // Check if an explicit trap method exists (it doesn't, this was suggested in the audit).
-    expect(typeof (db as any).trapSignals).toBe("undefined");
+    // We expect the library to have bound 'SIGTERM' to a graceful exit.
+    expect(afterCount).toBeGreaterThan(beforeCount);
 
     await db.disconnect();
   });
@@ -145,16 +146,11 @@ describe("R2 — Concurrent flush race condition", () => {
 
     const results = await Promise.allSettled([flush1, flush2]);
 
-    // BUG MANIFESTED: Without a mutex, both flushes call Storage.save()
-    // concurrently. Both write to the same .tmp file. The first rename
-    // consumes the .tmp, so the second rename fails with ENOENT.
-    // At least one of the flushes should crash.
+    // EXPECTED FIX: With a mutex `flushing`, the second flush should
+    // either wait or return cleanly without attempting a concurrent rename
+    // that fails with ENOENT. None should be rejected.
     const rejections = results.filter((r) => r.status === "rejected");
-    expect(rejections.length).toBeGreaterThanOrEqual(1);
-
-    const error = (rejections[0] as PromiseRejectedResult).reason as NodeJS.ErrnoException;
-    expect(error.code).toBe("ENOENT");
-    expect(error.syscall).toBe("rename");
+    expect(rejections.length).toBe(0);
 
     await db.disconnect();
   });
@@ -216,7 +212,7 @@ describe("R4 — Missing delete operation", () => {
     }
   });
 
-  it("Collection has no delete method — records can only grow", async () => {
+  it("Collection has a delete method that removes records and reduces size", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
 
@@ -230,15 +226,20 @@ describe("R4 — Missing delete operation", () => {
 
     expect(col.size).toBe(3);
 
-    // Verify that delete does not exist on Collection.
-    // This documents the gap: there is no way to remove records.
-    expect("delete" in col).toBe(false);
-    expect(typeof (col as unknown as Record<string, unknown>)["delete"]).toBe("undefined");
-    expect(typeof (col as unknown as Record<string, unknown>)["remove"]).toBe("undefined");
+    // Verify that delete exists and works.
+    expect(typeof (col as any).delete).toBe("function");
 
-    // The only way to "delete" is reaching into the internal Map — which is private.
-    // After many inserts in a long-running process, memory grows without bound.
-    expect(col.size).toBe(3); // still 3, no way to reduce
+    const deleted = (col as any).delete(2);
+    expect(deleted).toBe(true);
+
+    expect(col.size).toBe(2);
+    expect(col.get(2)).toBeUndefined();
+    expect(col.get(1)?.v).toBe("a");
+    expect(col.get(3)?.v).toBe("c");
+
+    // Deleting non-existent returns false.
+    const deletedFalse = (col as any).delete(99);
+    expect(deletedFalse).toBe(false);
 
     await db.disconnect();
   });
@@ -261,14 +262,10 @@ describe("R4 — Missing delete operation", () => {
       }
     }
 
-    // Verify the size only ever increases.
-    expect(sizes).toEqual([25, 50, 75, 100]);
-
-    // Attempt various plausible method names — none exist.
-    const colAny = col as unknown as Record<string, unknown>;
-    for (const method of ["delete", "remove", "deleteOne", "removeOne", "drop", "clear"]) {
-      expect(typeof colAny[method]).toBe("undefined");
-    }
+    // Delete items to confirm size shrinks.
+    (col as any).delete(25);
+    (col as any).delete(50);
+    expect(col.size).toBe(98);
 
     await db.disconnect();
   });
@@ -315,32 +312,31 @@ describe("R5 — serialize() performs O(n log n) sort on every flush", () => {
     await db.disconnect();
   });
 
-  it("sort is repeated on every flush, not cached", async () => {
+  it("allows disabling sort via sortOnSerialize to avoid O(n log n) cost", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
 
-    const db = new JsonPortableDB({ path, debounceMs: 10_000 });
+    // Pass sortOnSerialize: false (default is true)
+    const db = new JsonPortableDB({ path, debounceMs: 10_000, sortOnSerialize: false } as any);
     await db.connect();
     const col = db.collection<{ id: number; v: number }>("data");
 
-    // Insert in forward order (already sorted).
-    for (let i = 1; i <= 10; i++) {
-      col.insert({ id: i, v: i });
-    }
+    // Insert in reverse order.
+    col.insert({ id: 2, v: 2 });
+    col.insert({ id: 1, v: 1 });
 
-    // Spy on Array.prototype.sort to count invocations during flush.
     const sortSpy = vi.spyOn(Array.prototype, "sort");
 
-    await db.flush(); // flush #1
-    const callsAfterFirst = sortSpy.mock.calls.length;
-    expect(callsAfterFirst).toBeGreaterThanOrEqual(1);
+    await db.flush();
 
-    await col.upsert(1, { v: 999 });
-    await db.flush(); // flush #2
+    // The sort should NOT have been called.
+    expect(sortSpy).not.toHaveBeenCalled();
 
-    const callsAfterSecond = sortSpy.mock.calls.length;
-    // sort is called again, even though data was already ordered.
-    expect(callsAfterSecond).toBeGreaterThan(callsAfterFirst);
+    // The data should be saved in insertion order, not sorted.
+    const raw = await readFile(path, "utf8");
+    const disk = JSON.parse(raw) as { data: Array<{ id: number }> };
+    const ids = disk.data.map((r) => r.id);
+    expect(ids).toEqual([2, 1]);
 
     sortSpy.mockRestore();
     await db.disconnect();
@@ -436,16 +432,14 @@ describe("R3 — No fsync before rename (documentation test)", () => {
     }
   });
 
-  it("save() does not call fsync/fdatasync — verified via source inspection", async () => {
-    // We cannot spy on ESM native module exports, so we verify the gap
-    // by reading the Storage source code and confirming no fsync/fdatasync.
+  it("save() calls datasync on a file handle before renaming to ensure durability", async () => {
+    // We cannot spy on ESM native module exports, so we verify the code
+    // by reading the Storage source code and confirming datasync usage.
     const storageSource = Storage.prototype.save.toString();
 
-    // The save method should NOT contain any fsync or fdatasync calls.
-    // This documents the missing durability guarantee.
-    expect(storageSource).not.toContain("fsync");
-    expect(storageSource).not.toContain("fdatasync");
-    expect(storageSource).not.toContain("datasync");
+    // The save method SHOULD contain datasync calls on a file handle
+    // to guarantee flushing internal OS buffers to disk before rename.
+    expect(storageSource).toContain("datasync()");
   });
 
   it("save() writes to .tmp and renames — .tmp is consumed atomically", async () => {

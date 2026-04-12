@@ -20,12 +20,33 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   private readonly maps = new Map<string, Map<number, unknown>>();
   private connected = false;
   private dirty = false;
+  private flushing = false;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private signalTrapped = false;
+  private readonly boundDisconnect: () => void;
 
   constructor(private readonly options: JsonPortableDBOptions) {
     super();
     this.storage = new Storage(options.path, options.backup === true);
     this.debounceMs = options.debounceMs ?? 200;
+    this.boundDisconnect = this.disconnectSync.bind(this);
+  }
+
+  /**
+   * Installs SIGTERM and SIGINT listeners to ensure graceful shutdown and flush
+   * pending changes when the process is killed.
+   */
+  trapSignals(): void {
+    if (this.signalTrapped) {
+      return;
+    }
+    this.signalTrapped = true;
+    process.on("SIGTERM", this.boundDisconnect);
+    process.on("SIGINT", this.boundDisconnect);
+  }
+
+  private disconnectSync(): void {
+    void this.disconnect();
   }
 
   notifyError(error: Error): void {
@@ -55,20 +76,29 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
    * Forces immediate write if there are pending changes. Queues saves if there were mutations during I/O.
    */
   async flush(): Promise<void> {
-    if (!this.connected) {
+    if (!this.connected || this.flushing) {
       return;
     }
-    while (this.dirty) {
-      this.dirty = false;
-      const payload = this.serialize();
-      try {
-        await this.storage.save(payload);
-        const saved: SavedPayload = { path: this.options.path };
-        this.emit("saved", saved);
-      } catch (err) {
-        this.dirty = true;
-        this.emit("error", err);
-        throw err;
+    this.flushing = true;
+    try {
+      while (this.dirty) {
+        this.dirty = false;
+        const payload = this.serialize();
+        try {
+          await this.storage.save(payload);
+          const saved: SavedPayload = { path: this.options.path };
+          this.emit("saved", saved);
+        } catch (err) {
+          this.dirty = true;
+          this.emit("error", err);
+          throw err;
+        }
+      }
+    } finally {
+      this.flushing = false;
+      // If mutations happened during our flush, schedule another save.
+      if (this.dirty) {
+        this.scheduleSave();
       }
     }
   }
@@ -141,11 +171,14 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   private serialize(): Record<string, unknown[]> {
     const out: Record<string, unknown[]> = {};
     for (const [name, map] of this.maps) {
-      const rows = [...map.values()].sort((a, b) => {
-        const ia = (a as WithId).id;
-        const ib = (b as WithId).id;
-        return ia - ib;
-      });
+      let rows = [...map.values()];
+      if (this.options.sortOnSerialize !== false) {
+        rows.sort((a, b) => {
+          const ia = (a as WithId).id;
+          const ib = (b as WithId).id;
+          return ia - ib;
+        });
+      }
       out[name] = rows;
     }
     return out;
@@ -167,5 +200,10 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
       }
     }
     this.connected = false;
+    if (this.signalTrapped) {
+      process.off("SIGTERM", this.boundDisconnect);
+      process.off("SIGINT", this.boundDisconnect);
+      this.signalTrapped = false;
+    }
   }
 }

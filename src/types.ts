@@ -6,6 +6,8 @@ export interface JsonPortableDBOptions {
   backup?: boolean;
   /** Debounce interval for writes (ms). Defaults to 200. */
   debounceMs?: number;
+  /** Whether to sort keys by id during serialization. Defaults to true. */
+  sortOnSerialize?: boolean;
 }
 
 /** Payload emitted after successful persistence. */

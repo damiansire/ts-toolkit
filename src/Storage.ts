@@ -1,4 +1,4 @@
-import { access, copyFile, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { dirname } from "node:path";
 
 const BACKUP_SLOTS = 5 as const;
@@ -51,7 +51,14 @@ export class Storage {
     const tmpPath = `${this.filePath}.tmp`;
     await mkdir(dir, { recursive: true });
     const body = `${JSON.stringify(payload)}\n`;
-    await writeFile(tmpPath, body, "utf8");
+    
+    const fh = await open(tmpPath, "w");
+    try {
+      await fh.writeFile(body, "utf8");
+      await fh.datasync();
+    } finally {
+      await fh.close();
+    }
 
     if (this.backup) {
       await this.rotateBackups();
