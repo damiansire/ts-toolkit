@@ -11,8 +11,8 @@ const COMFORT_ZONE_RECORDS = 10_000;
 const HARD_LIMIT_RECORDS = 50_000;
 
 /**
- * Base de datos JSON en archivo: lecturas desde `Map` en memoria, escrituras diferidas con debounce
- * y persistencia atómica. Emite `saved` y `error`.
+ * File-backed JSON database: memory-first reads from a `Map`, deferred writes with debounce
+ * and atomic persistence. Emits `saved` and `error`.
  */
 export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   private readonly storage: Storage;
@@ -46,13 +46,13 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
     this.saveTimer = setTimeout(() => {
       this.saveTimer = null;
       void this.flush().catch(() => {
-        /* el error ya se emitió en flush */
+        /* the error was already emitted in flush */
       });
     }, this.debounceMs);
   }
 
   /**
-   * Fuerza escritura inmediata si hay cambios pendientes. Encadena guardados si hubo mutaciones durante el I/O.
+   * Forces immediate write if there are pending changes. Queues saves if there were mutations during I/O.
    */
   async flush(): Promise<void> {
     if (!this.connected) {
@@ -74,7 +74,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   }
 
   /**
-   * Carga el archivo (o inicia vacío), materializa cada colección como `Map` por `id` y aplica avisos de escala.
+   * Loads the file (or starts empty), materializes each collection as a `Map` by `id` and applies scale warnings.
    */
   async connect(): Promise<void> {
     let disk: Record<string, unknown[]>;
@@ -124,7 +124,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   }
 
   /**
-   * Obtiene una colección tipada. Requiere `connect()` previo.
+   * Gets a typed collection. Requires `connect()` beforehand.
    */
   collection<T extends WithId>(name: string): Collection<T> {
     if (!this.connected) {
@@ -152,7 +152,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   }
 
   /**
-   * Cancela el debounce pendiente y, si hay cambios, persiste antes de marcar como desconectado.
+   * Cancels the pending debounce and, if there are changes, persists before marking as disconnected.
    */
   async disconnect(): Promise<void> {
     if (this.saveTimer !== null) {
@@ -163,7 +163,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
       try {
         await this.flush();
       } catch {
-        /* error ya emitido */
+        /* error already emitted */
       }
     }
     this.connected = false;

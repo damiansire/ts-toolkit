@@ -1,8 +1,8 @@
 import type { PersistenceHost, WithId } from "./types.js";
 
 /**
- * Vista tipada sobre un `Map` interno por `id`.
- * Mutaciones calientes usan asignación superficial o `Object.assign` — sin clonado profundo del dataset.
+ * Typed view over an internal `Map` by `id`.
+ * Hot mutations use shallow assignment or `Object.assign` — without deep cloning the dataset.
  */
 export class Collection<T extends WithId> {
   constructor(
@@ -12,7 +12,7 @@ export class Collection<T extends WithId> {
   ) {}
 
   /**
-   * Inserción: una copia superficial del documento para no aliasar el objeto del caller con el almacén interno.
+   * Insertion: a shallow copy of the document to prevent aliasing the caller's object with the internal store.
    */
   insert(doc: T): void {
     const id = doc.id;
@@ -27,7 +27,7 @@ export class Collection<T extends WithId> {
   }
 
   /**
-   * Búsqueda O(1) por id, u O(n) con predicado (evitar para filtros masivos en colecciones grandes).
+   * O(1) lookup by id, or O(n) with a predicate (avoid for massive filters in large collections).
    */
   findOne(id: number): T | undefined;
   findOne(predicate: (row: T) => boolean): T | undefined;
@@ -44,15 +44,15 @@ export class Collection<T extends WithId> {
   }
 
   /**
-   * Lectura O(1) explícita por clave primaria.
+   * Explicit O(1) read by primary key.
    */
   get(id: number): T | undefined {
     return this.byId.get(id);
   }
 
   /**
-   * Actualización atómica lógica: si existe, `Object.assign` in-place (sin clonar la colección).
-   * Si no existe, crea `{ id, ...patch }` con un único objeto nuevo (shallow).
+   * Logical atomic update: if it exists, `Object.assign` in-place (without cloning the collection).
+   * If it does not exist, creates `{ id, ...patch }` with a single new object (shallow).
    */
   upsert(id: number, patch: Partial<T>): Promise<void> {
     const current = this.byId.get(id);
@@ -67,12 +67,12 @@ export class Collection<T extends WithId> {
     return Promise.resolve();
   }
 
-  /** Solo para tests o serialización interna; no clona valores. */
+  /** Only for tests or internal serialization; does not clone values. */
   entries(): IterableIterator<T> {
     return this.byId.values();
   }
 
-  /** Número de filas en memoria. */
+  /** Number of rows in memory. */
   get size(): number {
     return this.byId.size;
   }

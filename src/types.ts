@@ -1,24 +1,24 @@
-/** Opciones de conexión al almacén JSON. */
+/** Connection options for the JSON store. */
 export interface JsonPortableDBOptions {
-  /** Ruta absoluta o relativa al archivo JSON principal. */
+  /** Absolute or relative path to the main JSON file. */
   path: string;
-  /** Si es true, mantiene hasta 5 copias rotativas `*.bak.N` antes de cada sustitución atómica. */
+  /** If true, maintains up to 5 rotating copies `*.bak.N` before each atomic replacement. */
   backup?: boolean;
-  /** Intervalo de debounce para escrituras (ms). Por defecto 200. */
+  /** Debounce interval for writes (ms). Defaults to 200. */
   debounceMs?: number;
 }
 
-/** Payload emitido tras una persistencia exitosa. */
+/** Payload emitted after successful persistence. */
 export interface SavedPayload {
   path: string;
 }
 
-/** Contrato mínimo que recibe `Collection` para marcar suciedad y programar guardado. */
+/** Minimal contract received by `Collection` to mark dirtiness and schedule saves. */
 export interface PersistenceHost {
   notifyError(error: Error): void;
   markDirty(): void;
   scheduleSave(): void;
 }
 
-/** Documento almacenable: debe incluir `id` numérico como clave primaria en memoria. */
+/** Storable document: must include a numeric `id` as primary key in memory. */
 export type WithId = { id: number };

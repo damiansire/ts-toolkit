@@ -4,8 +4,8 @@ import { dirname } from "node:path";
 const BACKUP_SLOTS = 5 as const;
 
 /**
- * Acceso al sistema de archivos: lectura, serialización y escritura atómica (tmp + rename).
- * Rotación de respaldos opcional con hasta {@link BACKUP_SLOTS} versiones.
+ * File system access: reading, serialization, and atomic writing (tmp + rename).
+ * Optional backup rotation with up to {@link BACKUP_SLOTS} versions.
  */
 export class Storage {
   constructor(
@@ -13,7 +13,7 @@ export class Storage {
     private readonly backup: boolean,
   ) {}
 
-  /** Lee y valida el JSON raíz; si no existe el archivo, devuelve objeto vacío. */
+  /** Reads and validates the root JSON; if the file does not exist, returns an empty object. */
   async load(): Promise<Record<string, unknown[]>> {
     try {
       await access(this.filePath);
@@ -43,8 +43,8 @@ export class Storage {
   }
 
   /**
-   * Escribe el payload completo: archivo temporal, rotación de backups del archivo actual,
-   * y `rename` atómico sobre el destino final.
+   * Writes the full payload: temporary file, backup rotation of the current file,
+   * and atomic `rename` to the final destination.
    */
   async save(payload: Record<string, unknown[]>): Promise<void> {
     const dir = dirname(this.filePath);
@@ -60,7 +60,7 @@ export class Storage {
     await rename(tmpPath, this.filePath);
   }
 
-  /** Desplaza `.bak.4→.bak.5`, … y copia el archivo actual a `.bak.1`. */
+  /** Shifts `.bak.4→.bak.5`, … and copies the current file to `.bak.1`. */
   private async rotateBackups(): Promise<void> {
     try {
       await access(this.filePath);
@@ -74,14 +74,14 @@ export class Storage {
 
     const oldest = `${this.filePath}.bak.${BACKUP_SLOTS}`;
     await unlink(oldest).catch(() => {
-      /* ignorar si no existe */
+      /* ignore if it does not exist */
     });
 
     for (let i = BACKUP_SLOTS - 1; i >= 1; i--) {
       const from = `${this.filePath}.bak.${i}`;
       const to = `${this.filePath}.bak.${i + 1}`;
       await rename(from, to).catch(() => {
-        /* ignorar si from no existe */
+        /* ignore if from does not exist */
       });
     }
 

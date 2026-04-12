@@ -20,7 +20,7 @@ describe("JsonPortableDB", () => {
     }
   });
 
-  it("connect crea estado vacío si no hay archivo", async () => {
+  it("connect creates empty state if there is no file", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
     const db = new JsonPortableDB({ path });
@@ -30,7 +30,7 @@ describe("JsonPortableDB", () => {
     await db.disconnect();
   });
 
-  it("upsert actualiza in-place sin reemplazar el objeto del Map", async () => {
+  it("upsert updates in-place without replacing the Map object", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
@@ -46,14 +46,14 @@ describe("JsonPortableDB", () => {
     await db.disconnect();
   });
 
-  it("emite saved tras flush y persiste JSON atómico (contenido legible)", async () => {
+  it("emits saved after flush and persists atomic JSON (readable content)", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
     const db = new JsonPortableDB({ path, backup: false, debounceMs: 10_000 });
     const saved = vi.fn();
     db.on("saved", saved);
     await db.connect();
-    db.collection("repos").insert({ id: 1, name: "x", status: "pending" });
+    db.collection<{ id: number; name: string; status: string }>("repos").insert({ id: 1, name: "x", status: "pending" });
     await db.flush();
     expect(saved).toHaveBeenCalledWith({ path });
     const raw = await readFile(path, "utf8");
@@ -63,7 +63,7 @@ describe("JsonPortableDB", () => {
     await db.disconnect();
   });
 
-  it("debounce agrupa escrituras (un solo guardado tras varias mutaciones)", async () => {
+  it("debounce groups writes (a single save after several mutations)", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
     const db = new JsonPortableDB({ path, debounceMs: 40 });
@@ -79,7 +79,7 @@ describe("JsonPortableDB", () => {
     await db.disconnect();
   });
 
-  it("findOne por id es O(1) sintácticamente vía sobrecarga", async () => {
+  it("findOne by id is O(1) syntactically via overload", async () => {
     const path = await tempDbPath();
     cleanup = join(path, "..");
     const db = new JsonPortableDB({ path });

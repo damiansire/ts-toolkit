@@ -4,6 +4,15 @@ High-performance file-backed JSON database with memory-first reads and atomic wr
 
 Stores all data as a single JSON file on disk. All reads are served from an in-memory `Map` (O(1) by `id`); writes are debounced and persisted atomically via `tmp` + `rename`.
 
+## Motivation
+
+### Why choose this?
+In modern development, we often fall into the **"Infrastructure Botnet" trap**: small applications that require a complex network of external services (DBaaS, cloud clusters, managed providers) just to function. This introduces unnecessary network latency, hidden costs, and fragility.
+
+- **O(1) Reads**: Serving data from an in-memory `Map` provides effectively **zero latency** (~0ms), outperforming any networked database.
+- **Zero Infra**: No servers, no configurations, no ports. Your database is a single, human-readable JSON file.
+- **Total Portability**: Perfect for local tools, CLIs, and apps where simplicity and speed are priority.
+
 ## Install
 
 ```sh
