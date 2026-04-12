@@ -13,6 +13,9 @@ A latent penalty **"X"** of approximately **~7.4 ms** extra was introduced.
 
 ### How does this impact "X" (`datasync`) scale?
 
+> [!NOTE]
+> This analysis currently considers **record count** as the primary scaling variable. The influence of individual record size or field density is not included in this document.
+
 To foresee the future behavior of your portable database, we evaluated the penalty cost by stress:
 
 1. **By Quantity of Records (*N* Volume):**

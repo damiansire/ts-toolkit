@@ -1,5 +1,13 @@
 # json-portable-db
 
+| 🛡️ Current Status |
+| :--- |
+| Works correctly (Durable & Anti-Race Conditions). However, it is **necessary to finish defining** empirically the optimal relationship between *number of elements vs field size* where it is really worth using compared to SQLite/LevelDB. |
+
+| 🚀 Next Steps |
+| :--- |
+| Establish a relationship between element size / number of fields and validity of use |
+
 High-performance file-backed JSON database with memory-first reads and atomic writes.
 
 Stores all data as a single JSON file on disk. All reads are served from an in-memory `Map` (O(1) by `id`); writes are debounced and persisted atomically via `tmp` + `rename`.
@@ -83,6 +91,9 @@ Extends `EventEmitter`. Emits:
 | `size` | Number of rows in memory. |
 
 ## Scale limits
+
+> [!IMPORTANT]
+> The performance ranges below are based strictly on **record count**. Other factors such as the size of individual records or the number of fields are not yet empirically quantified and may significantly affect these limits.
 
 | Range | Behavior |
 |-------|----------|

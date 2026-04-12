@@ -59,6 +59,9 @@ In this case, the critical engine is already **V8** (C++ runtime with optimized 
 
 ## 6. Scale limits: comfortable zone (~10k), hard limit (~50k), and when to move to SQLite
 
+> [!IMPORTANT]
+> The metrics provided in this section consider **record count** as the primary variable. The impact of large record sizes or a high number of fields per record is currently outside the scope of these recommendations and may lower the effective performance limits.
+
 | Range | Recommended Behavior |
 |-------|----------------------|
 | **≤ 10,000** records | **Comfortable** zone for startup (`connect`), `Map` reads, and periodic `flush` with debounce. |
