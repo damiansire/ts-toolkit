@@ -1,8 +1,5 @@
 # json-portable-db
 
-| 🛡️ Current Status |
-| :--- |
-| Works correctly (Durable & Anti-Race Conditions). The performance limits are affirmed strictly by the **number of elements**. We are currently avoiding discussions regarding record sizes or the number of fields. |
 
 High-performance file-backed JSON database with memory-first reads and atomic writes.
 
@@ -87,6 +84,10 @@ Extends `EventEmitter`. Emits:
 | `size` | Number of rows in memory. |
 
 ## Scale limits
+
+| 🛡️ Current Status |
+| :--- |
+| Works correctly (Durable & Anti-Race Conditions). The performance limits are affirmed strictly by the **number of elements**. We are currently avoiding discussions regarding record sizes or the number of fields. |
 
 > [!IMPORTANT]
 > The performance ranges below are based strictly on the **number of elements** (record count). We are currently avoiding considerations regarding the size of individual records or the number of fields.
