@@ -60,7 +60,7 @@ In this case, the critical engine is already **V8** (C++ runtime with optimized 
 ## 6. Scale limits: comfortable zone (~10k), hard limit (~50k), and when to move to SQLite
 
 > [!IMPORTANT]
-> The metrics provided in this section consider **record count** as the primary variable. The impact of large record sizes or a high number of fields per record is currently outside the scope of these recommendations and may lower the effective performance limits.
+> The metrics provided in this section consider the **number of elements** (record count) as the only variable. We are currently avoiding considerations regarding the size of individual records or the number of fields per record.
 
 | Range | Recommended Behavior |
 |-------|----------------------|
