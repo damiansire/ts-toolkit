@@ -1,0 +1,28 @@
+{
+  "name": "json-scan",
+  "version": "1.0.3",
+  "description": "node js module responsible for parsing JSON files and providing information about them",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "mocha \"test/unit/**/*.test.js\"",
+    "integration": "npm pack && npm install json-scan-1.0.3.tgz && mocha test/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/json-scan.git"
+  },
+  "keywords": [
+    "nodejs",
+    "json"
+  ],
+  "author": "Damian Sire <damiansirecontacto@gmail.com>",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/damiansire/json-scan/issues"
+  },
+  "homepage": "https://github.com/damiansire/json-scan#readme",
+  "devDependencies": {
+    "chai": "^4.3.8",
+    "mocha": "^10.2.0"
+  }
+}
