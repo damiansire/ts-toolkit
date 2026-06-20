@@ -29,12 +29,13 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "https://github.com/damiansire/date-wizard-pro.git"
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/date/date-wizard"
   },
   "bugs": {
-    "url": "https://github.com/damiansire/date-wizard-pro/issues"
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   },
-  "homepage": "https://github.com/damiansire/date-wizard-pro#readme",
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/date/date-wizard#readme",
   "devDependencies": {
     "@types/jest": "^29.5.12",
     "@types/node": "^20.12.12",

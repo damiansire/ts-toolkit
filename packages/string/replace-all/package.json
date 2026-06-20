@@ -25,5 +25,14 @@
     "ts-jest": "^29.2.4",
     "ts-node": "^10.9.2",
     "typescript": "^5.5.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/string/replace-all"
+  },
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/string/replace-all#readme",
+  "bugs": {
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   }
 }

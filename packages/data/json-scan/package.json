@@ -9,7 +9,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/damiansire/json-scan.git"
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/data/json-scan"
   },
   "keywords": [
     "nodejs",
@@ -18,9 +19,9 @@
   "author": "Damian Sire <damiansirecontacto@gmail.com>",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/damiansire/json-scan/issues"
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   },
-  "homepage": "https://github.com/damiansire/json-scan#readme",
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/json-scan#readme",
   "devDependencies": {
     "chai": "^4.3.8",
     "mocha": "^10.2.0"

@@ -18,12 +18,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/damiansire/counterweight-stack.git"
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/data/counterweight-stack"
   },
   "bugs": {
-    "url": "https://github.com/damiansire/counterweight-stack/issues"
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   },
-  "homepage": "https://github.com/damiansire/counterweight-stack#readme",
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/counterweight-stack#readme",
   "keywords": [
     "stack",
     "data structure",

@@ -32,12 +32,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/damiansire/objects-deep-compare.git"
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/data/deep-compare"
   },
   "bugs": {
-    "url": "https://github.com/damiansire/objects-deep-compare/issues"
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   },
-  "homepage": "https://github.com/damiansire/objects-deep-compare#readme",
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/deep-compare#readme",
   "devDependencies": {
     "@types/node": "^22.15.2",
     "rimraf": "^5.0.0",

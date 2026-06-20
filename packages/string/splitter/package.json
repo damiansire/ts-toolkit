@@ -22,10 +22,18 @@
     "README.md",
     "LICENSE"
   ],
-  "repository": "https://github.com/damiansire/custom-string-splitter.git",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/string/splitter"
+  },
   "keywords": [
     "string",
     "splitter",
     "custom"
-  ]
+  ],
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/string/splitter#readme",
+  "bugs": {
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
+  }
 }

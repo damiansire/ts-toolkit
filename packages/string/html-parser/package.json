@@ -28,5 +28,14 @@
   },
   "dependencies": {
     "ts-node": "^10.9.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/string/html-parser"
+  },
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/string/html-parser#readme",
+  "bugs": {
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   }
 }
