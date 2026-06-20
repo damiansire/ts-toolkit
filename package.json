@@ -2,10 +2,14 @@
   "name": "ts-toolkit",
   "private": true,
   "description": "A cohesive, tested suite of TypeScript utilities — string, data and date helpers, each published to npm under its own name.",
-  "workspaces": ["packages/*/*"],
+  "workspaces": [
+    "packages/*/*"
+  ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build -w objects-deep-compare && npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
   },
-  "devDependencies": { "typescript": "^5.5.0" }
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
 }
