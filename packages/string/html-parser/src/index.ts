@@ -18,13 +18,14 @@ export function splitHtmlIntoElements(htmlString: string) {
   let allElements: string[] = [];
   let currentElement = "";
   let currentScopeOpenTag = 0;
+  let lastTextIndex = -1;
   for (let i = 0; i < htmlString.length; i++) {
     let caracter = htmlString[i];
     if (caracter === "<") {
       currentScopeOpenTag++;
       if (currentScopeOpenTag === 1) {
         if (currentElement !== "") {
-          allElements.push(currentElement);
+          lastTextIndex = allElements.push(currentElement) - 1;
         }
         currentElement = "";
       }
@@ -35,11 +36,17 @@ export function splitHtmlIntoElements(htmlString: string) {
       if (currentScopeOpenTag === 0) {
         allElements.push(currentElement);
         currentElement = "";
+        lastTextIndex = -1;
       } else if (currentScopeOpenTag < 0) {
         currentScopeOpenTag = 0;
       }
     } else if (i === htmlString.length - 1) {
-      allElements.push(currentElement);
+      // "<" sin cerrar: no era un tag, es texto suelto al final
+      if (currentScopeOpenTag > 0 && lastTextIndex !== -1) {
+        allElements[lastTextIndex] += currentElement;
+      } else {
+        allElements.push(currentElement);
+      }
     }
   }
 

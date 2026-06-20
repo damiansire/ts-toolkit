@@ -197,7 +197,7 @@ describe("splitHtmlIntoElements", () => {
     {
       description: "text with >",
       htmlString: "<div> hello >> word </div> xd <<<",
-      expectedResult: ["<div>", " hello >> word ", "</div>", "xd <<< ddd"],
+      expectedResult: ["<div>", " hello >> word ", "</div>", " xd <<<"],
     },
   ];
   test.each(testCases)("$description", ({ htmlString, expectedResult }) => {
