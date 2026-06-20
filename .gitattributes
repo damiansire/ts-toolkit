@@ -1,0 +1,24 @@
+# Normaliza los fines de línea: el repo guarda LF, el checkout respeta la plataforma.
+* text=auto eol=lf
+
+# Archivos que siempre son texto con LF.
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# El lockfile es generado: marcado para colapsar diffs y no contar en linguist.
+package-lock.json -diff linguist-generated
+
+# Binarios.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
