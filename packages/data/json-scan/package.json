@@ -3,6 +3,7 @@
   "version": "1.0.3",
   "description": "node js module responsible for parsing JSON files and providing information about them",
   "main": "src/index.js",
+  "sideEffects": false,
   "scripts": {
     "test": "mocha \"test/unit/**/*.test.js\"",
     "integration": "npm pack && npm install json-scan-1.0.3.tgz && mocha test/"

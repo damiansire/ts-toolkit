@@ -4,6 +4,7 @@
   "description": "A LIFO stack implementation where popping requires a specific counterweight element.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "files": [
     "dist",
     "LICENSE",
