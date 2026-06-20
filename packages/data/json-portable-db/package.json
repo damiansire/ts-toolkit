@@ -45,5 +45,14 @@
     "oxlint": "^1.59.0",
     "typescript": "^5.8.2",
     "vitest": "^3.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/data/json-portable-db"
+  },
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/json-portable-db#readme",
+  "bugs": {
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   }
 }
