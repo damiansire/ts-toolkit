@@ -23,25 +23,26 @@ npm install date-wizard-pro
 ```javascript
 import DateWizard from "date-wizard-pro";
 
-// Create a DateWizard instance for a specific date
-const myDate = new DateWizard("12-25-2024"); // Christmas 2024
+// Create a DateWizard instance for a specific date (input must be "dd-mm-yyyy")
+const myDate = new DateWizard("25-12-2024"); // Christmas 2024
 
 // Get the formatted date in different ways
-myDate.getString(); // "2024-12-25"
-myDate.getString("dd-mm-yyyy"); // 25-12-2024
-myDate.getString("mm-dd-yyyy"); // 12-25-2024
-myDate.getString("dd/mm/yyyy"); // 25/12/2024
-myDate.getString("mm/dd/yyyy"); // 12/25/2024
+myDate.getString(); // "25-12-2024"
+myDate.getString("dd-mm-yyyy"); // "25-12-2024"
+myDate.getString("mm-dd-yyyy"); // "12-25-2024"
+myDate.getString("dd/mm/yyyy"); // "25/12/2024"
+myDate.getString("mm/dd/yyyy"); // "12/25/2024"
+myDate.getString("yyyy-mm-dd"); // "2024-12-25"
 
 // Modify the date: subtract Days
 const result1 = myDate.subtractDays(10);
-console.log(result1); // "2024-12-15"
-myDate.getString(); // "2024-12-15"
+console.log(result1); // "15-12-2024"
+myDate.getString(); // "15-12-2024"
 
 // Modify the date: add Days
 const result2 = myDate.addDays(2);
-console.log(result2); // "2024-12-17"
-myDate.getString(); // "2024-12-17"
+console.log(result2); // "17-12-2024"
+myDate.getString(); // "17-12-2024"
 
 // toDate()
 const jsDate = myDate.toDate();
@@ -59,13 +60,13 @@ DateWizard.getTodayDate("mm/dd/yyyy"); // "05/28/2024"
 DateWizard.getTodayDate("mm-dd-yyyy"); // "05-28-2024"
 
 // DateWizard.addDays()
-DateWizard.addDays("12-25-2023", 7); // "01-01-2024"
+DateWizard.addDays("25-12-2023", 7); // "01-01-2024"
 
 // DateWizard.subtractDays()
-const pastDate = DateWizard.subtractDays("12-25-2023", 10); // "12-15-2023"
+const pastDate = DateWizard.subtractDays("25-12-2023", 10); // "15-12-2023"
 
 // DateWizard.getString()
-const formattedDate = DateWizard.getString("12-25-2023", "yyyy-mm-dd"); //"2023-12-25"
+const formattedDate = DateWizard.getString("25-12-2023", "yyyy-mm-dd"); //"2023-12-25"
 ```
 
 ## API
@@ -74,7 +75,7 @@ const formattedDate = DateWizard.getString("12-25-2023", "yyyy-mm-dd"); //"2023-
 
 #### `new DateWizard(dateString: string)`
 
-Creates a new `DateWizard` instance. `dateString` should be in the format "dd-mm-yyyy".
+Creates a new `DateWizard` instance. `dateString` **must** be in the format "dd-mm-yyyy" (day-month-year). The input is validated and an `Error` is thrown if the string is malformed or represents a date that does not exist in the calendar (e.g. `"12-25-2024"`, `"31-04-2024"`, `"29-02-2023"`).
 
 #### `addDays(days: number): string`
 

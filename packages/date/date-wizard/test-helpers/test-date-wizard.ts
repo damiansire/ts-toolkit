@@ -17,6 +17,35 @@ export const testDateWizard = (DateWizard: any) => {
         expect(wizard.getString()).toBe("20-05-2024");
       });
 
+      describe("constructor input validation", () => {
+        it("throws on malformed strings", () => {
+          expect(() => new DateWizard("garbage")).toThrow();
+          expect(() => new DateWizard("")).toThrow();
+          expect(() => new DateWizard("2024-05-20")).toThrow();
+          expect(() => new DateWizard("5-5-2024")).toThrow();
+          expect(() => new DateWizard("20/05/2024")).toThrow();
+        });
+
+        it("throws on out-of-range months (no silent roll-over)", () => {
+          // mm-dd-yyyy mistake: month 25 used to roll over to 2026 silently
+          expect(() => new DateWizard("12-25-2024")).toThrow();
+          expect(() => new DateWizard("01-13-2024")).toThrow();
+          expect(() => new DateWizard("00-05-2024")).toThrow();
+        });
+
+        it("throws on out-of-range days (no silent roll-over)", () => {
+          expect(() => new DateWizard("32-01-2024")).toThrow();
+          expect(() => new DateWizard("00-05-2024")).toThrow();
+          expect(() => new DateWizard("31-04-2024")).toThrow(); // April has 30
+          expect(() => new DateWizard("29-02-2023")).toThrow(); // not a leap year
+        });
+
+        it("accepts valid dates", () => {
+          expect(() => new DateWizard("29-02-2024")).not.toThrow(); // leap year
+          expect(() => new DateWizard("31-12-2024")).not.toThrow();
+        });
+      });
+
       describe("operation with dates", () => {
         describe("addDays", () => {
           it("should adds days that exceed the end of the month", () => {

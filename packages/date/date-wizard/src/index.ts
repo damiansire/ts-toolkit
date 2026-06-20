@@ -2,8 +2,29 @@ class DateWizard {
   private timestamp: number;
 
   constructor(dateString: string) {
+    if (typeof dateString !== "string" || !/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
+      throw new Error(
+        `Invalid date string: "${dateString}". Expected format "dd-mm-yyyy".`
+      );
+    }
+
     const [day, month, year] = dateString.split("-").map(Number);
-    this.timestamp = Date.UTC(year, month - 1, day);
+    const timestamp = Date.UTC(year, month - 1, day);
+    const date = new Date(timestamp);
+
+    // Round-trip check: Date.UTC silently rolls over out-of-range values
+    // (e.g. month 25 -> next year). If any field changed, the date is invalid.
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      throw new Error(
+        `Invalid date: "${dateString}". The date does not exist in the calendar.`
+      );
+    }
+
+    this.timestamp = timestamp;
   }
 
   addDays(days: number): string {
