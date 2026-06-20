@@ -17,7 +17,7 @@
     "json"
   ],
   "author": "Damian Sire <damiansirecontacto@gmail.com>",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/damiansire/ts-toolkit/issues"
   },
