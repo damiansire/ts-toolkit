@@ -141,4 +141,5 @@ class CounterweightStack<T> {
 }
 
 // Export the class if you plan to use it in other modules
-export { CounterweightStack, CounterweightRule };
+export { CounterweightStack };
+export type { CounterweightRule };
