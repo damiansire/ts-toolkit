@@ -40,12 +40,13 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "https://github.com/damiansire/text-markov-chain.git"
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/probability/markov-chain"
   },
   "bugs": {
-    "url": "https://github.com/damiansire/text-markov-chain/issues"
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   },
-  "homepage": "https://github.com/damiansire/text-markov-chain#readme",
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/probability/markov-chain#readme",
   "devDependencies": {
     "@types/jest": "^29.5.12",
     "@types/node": "^20.14.8",
