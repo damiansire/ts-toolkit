@@ -4,7 +4,15 @@ const { getByTag, getJSONShape } = require("../../src/libs/gets")
 
 describe("getByTag", () => {
     describe("se pasa como parametro algo que no es un objeto o una date", () => {
-
+        it("lanza un error si se pasa un string", () => {
+            expect(() => getByTag("Damian", "name")).to.throw('An object or array was expected, but received a string');
+        })
+        it("lanza un error si se pasa un number", () => {
+            expect(() => getByTag(42, "name")).to.throw('An object or array was expected, but received a number');
+        })
+        it("lanza un error si se pasa una date", () => {
+            expect(() => getByTag(new Date(), "name")).to.throw('An object or array was expected, but received a Date');
+        })
     })
     describe("se pasa como parametro un objeto simple", () => {
         it("Si el atributo no esta, se devuelve un array vacio", () => {
@@ -178,7 +186,6 @@ describe("getJSONShape", () => {
             "family": []
         }
         const result = getJSONShape(json);
-        debugger
         expect(result).to.deep.equal(expectedJson);
     })
 
