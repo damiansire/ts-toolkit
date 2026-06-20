@@ -16,5 +16,14 @@
     "@types/node": "^22.13.13",
     "jest": "^29.7.0",
     "ts-jest": "^29.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/code/ts-to-sql"
+  },
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/code/ts-to-sql#readme",
+  "bugs": {
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   }
 }

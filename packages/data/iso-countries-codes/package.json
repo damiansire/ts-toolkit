@@ -1,0 +1,16 @@
+{
+  "name": "iso-countries-codes",
+  "version": "0.0.1",
+  "description": "ISO country codes data and lookup helpers.",
+  "main": "index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/data/iso-countries-codes"
+  },
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/iso-countries-codes#readme",
+  "bugs": {
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
+  }
+}

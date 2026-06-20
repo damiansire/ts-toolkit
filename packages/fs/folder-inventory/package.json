@@ -9,14 +9,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/damiansire/folder-inventory.git"
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/fs/folder-inventory"
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/damiansire/folder-inventory/issues"
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
   },
-  "homepage": "https://github.com/damiansire/folder-inventory#readme",
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/fs/folder-inventory#readme",
   "dependencies": {},
   "devDependencies": {
     "@types/node": "^20.6.0",
