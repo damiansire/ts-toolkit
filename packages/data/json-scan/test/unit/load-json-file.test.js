@@ -52,7 +52,9 @@ describe('loadJSONFile', () => {
             await loadJSONFile(invalidJSONFilePath);
             assert.fail('Se esperaba un error al cargar un archivo JSON inválido');
         } catch (error) {
-            assert.strictEqual(error.message, 'Error loading the JSON file. Unexpected token < in JSON at position 0');
+            // El texto exacto del error de JSON.parse varía según la versión de Node;
+            // verificamos el prefijo propio de la librería, no el mensaje interno de V8.
+            assert.ok(/^Error loading the JSON file\./.test(error.message), `El mensaje de error no empieza con "Error loading the JSON file."; fue: ${error.message}`);
         }
     });
 
