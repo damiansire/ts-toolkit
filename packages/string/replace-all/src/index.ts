@@ -12,8 +12,11 @@ function replaceAllCustom(
   replacements: { from: string; to: string }
 ): string {
   const { from, to } = replacements;
-  const regex = new RegExp(from, "g"); // 'g' flag for global replacement
-  return text.replace(regex, to);
+  // Treat `from` as a literal string (as the signature promises), not a regex.
+  // String.prototype.replaceAll (ES2021) replaces every literal occurrence safely,
+  // so metacharacters like '.', '(' or '*' are matched verbatim instead of being
+  // interpreted as a pattern (which would over-match or throw a SyntaxError).
+  return text.replaceAll(from, to);
 }
 
 export default replaceAllCustom;

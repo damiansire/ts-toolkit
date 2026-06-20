@@ -3,6 +3,7 @@
   "files": ["src/index.ts"],
   "compilerOptions": {
     "target": "es2015",
+    "lib": ["ES2021.String"],
     "module": "commonjs",
     "outDir": "./dist"
   }
