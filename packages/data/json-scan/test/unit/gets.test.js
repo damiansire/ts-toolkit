@@ -340,6 +340,34 @@ describe("getJSONShape", () => {
         expect(result).to.deep.equal(expectedJson);
     })
 
+    it("si un objeto contiene un array de strings, devuelve [\"string\"]", () => {
+        const json = { tags: ["a", "b", "c"] };
+        const expectedJson = { tags: ["string"] };
+        const result = getJSONShape(json);
+        expect(result).to.deep.equal(expectedJson);
+    })
+
+    it("si un objeto contiene un array de numbers, devuelve [\"number\"]", () => {
+        const json = { ids: [1, 2, 3] };
+        const expectedJson = { ids: ["number"] };
+        const result = getJSONShape(json);
+        expect(result).to.deep.equal(expectedJson);
+    })
+
+    it("si un objeto contiene un array mixto de primitivos y objetos, devuelve los tipos/formas unicos", () => {
+        const json = { mixed: ["a", 1, { x: 2 }] };
+        const expectedJson = { mixed: ["string", "number", { x: "number" }] };
+        const result = getJSONShape(json);
+        expect(result).to.deep.equal(expectedJson);
+    })
+
+    it("si la raiz es un array de primitivos, devuelve los tipos unicos", () => {
+        const json = ["a", "b", 1, 2];
+        const expectedJson = ["string", "number"];
+        const result = getJSONShape(json);
+        expect(result).to.deep.equal(expectedJson);
+    })
+
     it("Si es un array de objetos, devuelve las formas de los objetos que no se repiten", () => {
 
         const json = [{

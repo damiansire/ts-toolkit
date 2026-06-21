@@ -88,6 +88,14 @@ function getType(element) {
 
 
 
+// Shape of a single array element: nested objects recurse into getShape, while
+// primitives (and other non-objects) report their getType, e.g. "string" / "number".
+// Using getShape on a primitive would do Object.entries(primitive) and yield garbage
+// ({} for numbers, { "0": "string" } for strings).
+function getElementShape(value) {
+    return isSimpleObject(value) ? getShape(value) : getType(value);
+}
+
 function getShape(obj) {
     const shape = {}
     const entries = Object.entries(obj);
@@ -97,7 +105,7 @@ function getShape(obj) {
             shape[key] = getShape(value);
         }
         else if (type === "array") {
-            const arrayTypes = value.map(getShape);
+            const arrayTypes = value.map(getElementShape);
             const uniqueTypes = removeDuplicates(arrayTypes);
             shape[key] = uniqueTypes;
         }
@@ -112,7 +120,7 @@ function getJSONShape(json) {
     if (isSimpleObject(json)) {
         return getShape(json)
     } else if (Array.isArray(json)) {
-        const arrayTypes = json.map(getShape)
+        const arrayTypes = json.map(getElementShape)
         const uniqueTypes = removeDuplicates(arrayTypes);
         return uniqueTypes;
     }
