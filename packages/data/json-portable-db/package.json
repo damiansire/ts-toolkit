@@ -1,0 +1,58 @@
+{
+  "name": "json-portable-db",
+  "version": "0.1.1",
+  "description": "High-performance file-backed JSON database with memory-first reads and atomic writes",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "PERFORMANCE.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "knip": "knip",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "json",
+    "database",
+    "embedded",
+    "local",
+    "atomic",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "knip": "^5.46.0",
+    "oxfmt": "^0.44.0",
+    "oxlint": "^1.59.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiansire/ts-toolkit.git",
+    "directory": "packages/data/json-portable-db"
+  },
+  "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/json-portable-db#readme",
+  "bugs": {
+    "url": "https://github.com/damiansire/ts-toolkit/issues"
+  }
+}
