@@ -1,6 +1,6 @@
 # ts-toolkit
 
-A cohesive, battle-tested suite of small TypeScript utilities, organized by domain
+A cohesive suite of small, tested TypeScript utilities, organized by domain
 and each published to npm under its own name. Built and maintained since 2023.
 
 ## Packages
@@ -15,7 +15,7 @@ and each published to npm under its own name. Built and maintained since 2023.
 ### `string/`
 | Package | npm | What it does |
 |---|---|---|
-| `string/replace-all` | `replace-all-custom` | Replace all occurrences of a substring or pattern in a string |
+| `string/replace-all` | `replace-all-custom` | Replace all literal occurrences of a substring in a string |
 | `string/splitter` | `custom-string-splitter` | Flexible custom string splitting |
 | `string/html-parser` | `html-code-parser` | Extract structured information from HTML in JavaScript |
 

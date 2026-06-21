@@ -1,7 +1,7 @@
 {
   "name": "date-wizard-pro",
   "version": "0.0.8",
-  "description": "A powerful and flexible library for date/time manipulation in JavaScript/TypeScript projects.",
+  "description": "Lightweight date manipulation and formatting (add/subtract days, dd-mm-yyyy formatting) for JavaScript/TypeScript projects.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "sideEffects": false,
@@ -17,11 +17,8 @@
   },
   "keywords": [
     "date",
-    "time",
-    "datetime",
-    "calendar",
-    "timezone",
     "manipulation",
+    "formatting",
     "library",
     "typescript",
     "javascript"
