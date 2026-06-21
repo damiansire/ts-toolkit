@@ -1,9 +1,9 @@
 {
   "name": "custom-string-splitter",
   "version": "1.0.0",
-  "description": "",
+  "description": "Splits a string into tokens using configurable break characters and words, ignore lists, and custom open/close delimiter rules that keep delimited spans intact.",
   "license": "MIT",
-  "author": "",
+  "author": "Damian Sire <damiansire@gmail.com>",
   "type": "commonjs",
   "sideEffects": false,
   "main": "dist/index.js",

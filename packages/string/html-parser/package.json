@@ -30,10 +30,17 @@
     "README.md",
     "package.json"
   ],
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "html",
+    "parser",
+    "split",
+    "tag",
+    "elements",
+    "string"
+  ],
+  "author": "Damian Sire <damiansire@gmail.com>",
   "license": "MIT",
-  "description": "",
+  "description": "Lightweight helpers to detect whether a string is an HTML tag and to split an HTML string into its top-level elements and text nodes.",
   "devDependencies": {
     "@types/jest": "^29.5.12",
     "jest": "^29.7.0",

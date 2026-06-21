@@ -23,10 +23,16 @@
     "LICENSE",
     "README.md"
   ],
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "replace",
+    "replaceAll",
+    "string",
+    "literal",
+    "substring"
+  ],
+  "author": "Damian Sire <damiansire@gmail.com>",
   "license": "MIT",
-  "description": "",
+  "description": "Replaces every literal occurrence of a substring within a text with a new string, treating the search value verbatim rather than as a regular expression.",
   "devDependencies": {
     "@types/jest": "^29.5.12",
     "jest": "^29.7.0",
