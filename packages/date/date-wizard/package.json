@@ -14,7 +14,9 @@
   },
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "attw": {
     "// nota": "El export es la clase por default (export = DateWizard). Sus metodos estaticos (addDays, etc.) se acceden via la clase, no como named imports; attw los reporta como 'named-exports' inalcanzables en ESM. Es esperado para una clase CJS con estaticos.",

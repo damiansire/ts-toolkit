@@ -128,6 +128,13 @@ export const testDateWizard = (DateWizard: any) => {
         it("correctly formats dates in the 'yyyy/mm/dd' format", () => {
           expect(wizard.getString("yyyy/mm/dd")).toBe("2024/05/20");
         });
+
+        it("replaces every occurrence of a repeated token (P12)", () => {
+          // The day appears twice; `.replace` would only swap the first one.
+          expect(wizard.getString("dd-dd")).toBe("20-20");
+          expect(wizard.getString("mm/mm/mm")).toBe("05/05/05");
+          expect(wizard.getString("yyyy yyyy")).toBe("2024 2024");
+        });
       });
     });
 

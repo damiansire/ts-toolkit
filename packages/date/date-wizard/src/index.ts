@@ -50,9 +50,9 @@ class DateWizard {
     const year = date.getUTCFullYear().toString();
 
     return formatString
-      .replace("dd", day)
-      .replace("mm", month)
-      .replace("yyyy", year);
+      .replaceAll("dd", day)
+      .replaceAll("mm", month)
+      .replaceAll("yyyy", year);
   }
 
   //Static Methods
