@@ -21,14 +21,9 @@ class CounterweightStack<T> {
    * @param rules An array of rules defining main elements and their counterweights.
    */
   constructor(rules: CounterweightRule<T>[]) {
-    // It's good practice to make a copy to prevent unexpected external modifications
-    try {
-      this.rules = structuredClone(rules);
-    } catch (e) {
-      // Fallback to shallow copy if structuredClone is not available or fails
-      console.warn("structuredClone failed, using shallow copy for rules. Ensure rules are not modified externally.");
-      this.rules = [...rules];
-    }
+    // Deep-copy the rules so external mutation of the caller's array (or its
+    // nested counterweights[]) can't change the stack's behavior afterwards.
+    this.rules = structuredClone(rules);
   }
 
   /**
