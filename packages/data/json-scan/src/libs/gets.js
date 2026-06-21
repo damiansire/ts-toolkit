@@ -55,14 +55,16 @@ function _getTagRecursive(searchableObject, tag) {
  */
 function getByTag(json, tag) {
     isArrayOrObject(json);
-    if (typeof json === 'object') {
+    // Array.isArray must be checked first: typeof [] === 'object', so an object-first
+    // branch would swallow root arrays and the array branch would be dead code.
+    if (Array.isArray(json)) {
+        return _getTagRecursiveInArray(json, tag)
+    }
+    else {
         const result = _getTagRecursive(json, tag)
         if (result) {
             return [result];
         }
-    }
-    else if (Array.isArray(json)) {
-        return _getTagRecursiveInArray(json, tag)
     }
     return [];
 
