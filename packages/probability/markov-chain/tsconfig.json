@@ -1,20 +1,12 @@
 {
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "es2016",
+    "target": "es2021",
     "module": "commonjs",
     "rootDir": "./src",
-    "declaration": true,
-    "sourceMap": true,
     "outDir": "./dist",
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "strict": true,
-    "skipLibCheck": true
+    "sourceMap": true
   },
-  "exclude": [
-    "**/*.spec.*",
-    "jest.config.ts",
-    "./dist",
-    "./coverage"
-  ]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "coverage", "**/*.spec.*", "jest.config.ts"]
 }

@@ -1,59 +1,80 @@
-const TextModule = require("../libs/text");
+import { cleanText } from "./text";
 
-interface StateData {
+/** Outgoing transitions from a single state and the total count of observations. */
+export interface StateData {
+  /** Map of next-state -> number of observed transitions. */
   states: { [to: string]: number };
+  /** Total number of transitions observed leaving this state. */
   amount: number;
 }
 
+/** A single outgoing transition exposed by the public query API. */
+export interface TransitionState {
+  to: string;
+  /** Number of times this transition was observed. */
+  count: number;
+}
+
 export class TransitionMatrix {
-  transitionMatrix: Record<string, StateData>;
-  transitionMatrixProb: Record<string, Record<string, number>>;
+  readonly transitionMatrix: Record<string, StateData>;
+
   constructor(text: string) {
     this.transitionMatrix = {};
-    this.transitionMatrixProb = {};
     this.fillTransitionMatrix(text);
   }
-  fillTransitionMatrix(text: string) {
-    const cleanText = this.cleanText(text);
-    const words = cleanText.split(" ");
-    let prevWord;
-    for (let currentWord of words) {
-      if (prevWord) {
+
+  fillTransitionMatrix(text: string): void {
+    const cleanedText = this.cleanText(text);
+    if (cleanedText === "") {
+      return;
+    }
+    const words = cleanedText.split(" ");
+    let prevWord: string | undefined;
+    for (const currentWord of words) {
+      if (prevWord !== undefined) {
         this.addElement(prevWord, currentWord);
       }
       prevWord = currentWord;
     }
   }
-  addElement(from: string, to: string) {
-    if (!this.transitionMatrix[from]) {
+
+  addElement(from: string, to: string): void {
+    const state = this.transitionMatrix[from];
+    if (!state) {
       this.transitionMatrix[from] = {
-        states: {
-          [to]: 1,
-        },
+        states: { [to]: 1 },
         amount: 1,
       };
-    } else if (!this.transitionMatrix[from].states[to]) {
-      this.transitionMatrix[from].states[to] = 1;
-      this.transitionMatrix[from].amount++;
+    } else if (!state.states[to]) {
+      state.states[to] = 1;
+      state.amount++;
     } else {
-      this.transitionMatrix[from].states[to]++;
-      this.transitionMatrix[from].amount++;
+      state.states[to]++;
+      state.amount++;
     }
   }
-  updateTransitionProb() { }
-  getOcurrences(from: string, to: string) {
-    return this.transitionMatrix[from].states[to];
+
+  getOcurrences(from: string, to: string): number {
+    return this.transitionMatrix[from]?.states[to] ?? 0;
   }
-  getAmountInState(fromState: string) {
-    return this.transitionMatrix[fromState].amount;
+
+  getAmountInState(fromState: string): number {
+    return this.transitionMatrix[fromState]?.amount ?? 0;
   }
-  showMatrix() {
-    console.log(this.transitionMatrix);
+
+  /**
+   * Returns the outgoing transitions from a state as a read-only list, encapsulating
+   * the internal `states`/`amount` shape so consumers don't reach into private fields.
+   */
+  states(from: string): readonly TransitionState[] {
+    const state = this.transitionMatrix[from];
+    if (!state) {
+      return [];
+    }
+    return Object.entries(state.states).map(([to, count]) => ({ to, count }));
   }
-  cleanText(txt: string) {
-    return TextModule.cleanText(txt);
+
+  cleanText(txt: string): string {
+    return cleanText(txt);
   }
 }
-
-module.exports = { TransitionMatrix };
-

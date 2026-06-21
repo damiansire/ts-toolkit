@@ -5,5 +5,3 @@ export const cleanText = (text: string) => {
   return sanitizedText;
 };
 
-module.exports = { cleanText };
-

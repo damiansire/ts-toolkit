@@ -1,4 +1,4 @@
-const { TransitionMatrix } = require("../libs/transition-matrix");
+import { TransitionMatrix } from "../index";
 
 describe("TransitionMatrix", () => {
   describe("Constructor and initialization", () => {

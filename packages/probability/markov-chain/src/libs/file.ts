@@ -1,14 +1,12 @@
-const fs = require("fs");
+import { readFile } from "node:fs/promises";
 
-export const readTxt = async (filePath: string) => {
-  try {
-    const data = await fs.promises.readFile(filePath, "utf-8");
-    return data;
-  } catch (err) {
-    console.error("Failed to read the file:", err);
-    throw err;
-  }
+/**
+ * Reads a UTF-8 text file from disk.
+ *
+ * @param filePath Path to the file to read.
+ * @returns The file contents as a string.
+ * @throws Re-throws any filesystem error (e.g. the file does not exist).
+ */
+export const readTxt = async (filePath: string): Promise<string> => {
+  return readFile(filePath, "utf-8");
 };
-
-module.exports = { readTxt };
-

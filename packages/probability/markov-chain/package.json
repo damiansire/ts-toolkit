@@ -4,8 +4,19 @@
   "description": "This npm library, text-markov-chain, empowers you to generate creative and random text using Markov chains. Markov chains model the probability of one word following another, resulting in text that often has a surprisingly similar coherence to the original source material.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
-    "dist/**/*"
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "clean": "rm -rf dist",
@@ -37,7 +48,7 @@
     "procedural generation"
   ],
   "author": "Damian Sire <damiansirecontacto@gmail.com> (https://damiansire.com)",
-  "license": "ISC",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/damiansire/ts-toolkit.git",
