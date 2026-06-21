@@ -108,6 +108,46 @@ describe("getByTag", () => {
             expect(result).to.be.an('array').that.has.lengthOf(1);
             expect(result[0]).to.deep.equal(expectedJson);
         })
+    })
+    describe("se pasa como parametro un array de nivel raiz", () => {
+        it("busca el tag dentro de cada elemento del array raiz", () => {
+            const json = [
+                { "name": "Persona1", "surname": "Apellido1" },
+                { "name": "Persona2", "surname": "Apellido2" }
+            ]
+            const result = getByTag(json, "name");
+            expect(result).to.be.an('array').that.has.lengthOf(2);
+            expect(result).to.deep.equal([
+                { "name": "Persona1" },
+                { "name": "Persona2" }
+            ]);
+        })
+        it("omite los elementos del array raiz que no contienen el tag", () => {
+            const json = [
+                { "name": "Persona1" },
+                { "surname": "Apellido2" }
+            ]
+            const result = getByTag(json, "name");
+            expect(result).to.be.an('array').that.has.lengthOf(1);
+            expect(result).to.deep.equal([{ "name": "Persona1" }]);
+        })
+        it("devuelve un array vacio si ningun elemento del array raiz tiene el tag", () => {
+            const json = [{ "surname": "Apellido1" }, { "age": 30 }]
+            const result = getByTag(json, "name");
+            expect(result).to.be.an('array').that.is.empty;
+        })
+        it("encuentra tags anidados dentro de los elementos del array raiz", () => {
+            const json = [
+                { "venue": { "name": "Lugar1", "address": "Dir1" } }
+            ]
+            const result = getByTag(json, "name");
+            expect(result).to.be.an('array').that.has.lengthOf(1);
+            expect(result).to.deep.equal([
+                { "venue": { "name": "Lugar1" } }
+            ]);
+        })
+    })
+    describe("se pasa como parametro un objeto simple (anidados)", () => {
         it("un objeto que contiene un array, que contiene un array", () => {
             const json = {
                 "family": [
