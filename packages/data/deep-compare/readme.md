@@ -1,7 +1,7 @@
 # Objects Deep Compare
 
 [![npm version](https://badge.fury.io/js/objects-deep-compare.svg)](https://badge.fury.io/js/objects-deep-compare)
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 A simple, efficient, and dependency-free utility function to deeply compare JavaScript/TypeScript objects and arrays for equality. It performs a recursive comparison of properties and elements.
 
@@ -12,6 +12,8 @@ A simple, efficient, and dependency-free utility function to deeply compare Java
 - **Object Comparison:** Compares objects based on their own enumerable properties.
 - **Array Comparison:** Compares array elements in order.
 - **`null` Handling:** Correctly compares `null` values.
+- **Built-in Types:** Compares `Date` (by timestamp), `RegExp` (by source + flags), and `Map`/`Set` (by size and contents) by value, not by enumerable keys.
+- **`NaN` Handling:** Treats `NaN` as equal to itself.
 - **Type Differences:** Returns `false` if the types of the items being compared are different (e.g., object vs. array, object vs. primitive).
 - **Simple API:** A single, easy-to-use `deepEqual` function.
 - **Lightweight:** No external dependencies.
@@ -86,23 +88,24 @@ console.log(deepEqual(obj1, obj3)); // -> false
 
 ## 🔧 API
 
-### `deepEqual(valueA: any, valueB: any): boolean`
+### `deepEqual(objA: unknown, objB: unknown): boolean`
 
 Checks if two values (including objects and arrays) are deeply equal.
 
-- **`valueA`**: `any` - The first value to compare.
-- **`valueB`**: `any` - The second value to compare.
+- **`objA`**: `unknown` - The first value to compare.
+- **`objB`**: `unknown` - The second value to compare.
 - **Returns**: `boolean` - `true` if the values are deeply equal, `false` otherwise.
 
 **Comparison Logic:**
 
-- Handles primitive types using strict equality (`===`).
+- Handles primitive types using strict equality (`===`), with `NaN` treated as equal to itself.
 - Recursively compares own enumerable properties for objects.
 - Recursively compares elements by index for arrays.
 - Correctly handles `null` and `undefined` values.
 - Returns `false` for differences in types (e.g., object vs. array, object vs. primitive).
+- Special-cases built-ins that don't expose their value through enumerable keys: `Date` (by timestamp), `RegExp` (by source + flags), and `Map`/`Set` (by size and contents).
 
-**Note:** The function does not correctly handle value comparison for complex types like `Date`, `RegExp`, or functions. It compares object instances based on their enumerable properties only.
+**Note:** `Set` and `Map` are compared with `Set.prototype.has` / `Map.prototype.has`, which use `SameValueZero`. Members or keys that are objects therefore match only by reference, not by deep structure (e.g. `deepEqual(new Set([{ x: 1 }]), new Set([{ x: 1 }]))` returns `false`).
 
 ## 🤝 Contributing
 
