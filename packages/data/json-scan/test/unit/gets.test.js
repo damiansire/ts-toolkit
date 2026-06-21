@@ -13,6 +13,9 @@ describe("getByTag", () => {
         it("lanza un error si se pasa una date", () => {
             expect(() => getByTag(new Date(), "name")).to.throw('An object or array was expected, but received a Date');
         })
+        it("lanza un error legible si se pasa null", () => {
+            expect(() => getByTag(null, "name")).to.throw('An object or array was expected, but received null');
+        })
     })
     describe("se pasa como parametro un objeto simple", () => {
         it("Si el atributo no esta, se devuelve un array vacio", () => {
@@ -338,6 +341,11 @@ describe("getJSONShape", () => {
         }
         const result = getJSONShape(json);
         expect(result).to.deep.equal(expectedJson);
+    })
+
+    it("lanza un Error legible (no un TypeError crudo) si se pasa null", () => {
+        expect(() => getJSONShape(null)).to.throw(Error);
+        expect(() => getJSONShape(null)).to.not.throw('Cannot convert undefined or null to object');
     })
 
     it("si un objeto contiene un array de strings, devuelve [\"string\"]", () => {

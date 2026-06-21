@@ -29,6 +29,9 @@ describe("isSimpleObject", () => {
     it("devuelve false para una Date", () => {
         expect(isSimpleObject(new Date())).to.be.false;
     })
+    it("devuelve false para null", () => {
+        expect(isSimpleObject(null)).to.be.false;
+    })
 })
 
 describe("isArrayOrObject", () => {
@@ -44,5 +47,8 @@ describe("isArrayOrObject", () => {
     })
     it("lanza un error cuando recibe una Date", () => {
         expect(() => isArrayOrObject(new Date())).to.throw('An object or array was expected, but received a Date');
+    })
+    it("lanza un error cuando recibe null", () => {
+        expect(() => isArrayOrObject(null)).to.throw('An object or array was expected, but received null');
     })
 })
