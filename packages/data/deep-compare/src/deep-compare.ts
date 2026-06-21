@@ -44,26 +44,59 @@ const deepEqual = (objA: unknown, objB: unknown): boolean => {
     );
   }
 
-  // 6. Map: same size and each key maps to a deeply-equal value.
+  // 6. Map: same size and each key maps to a deeply-equal value. Primitive keys
+  // use the O(1) has/get fast path; object keys (where SameValueZero only matches
+  // by reference) fall back to a deep-equal search over B's remaining entries.
   if (objA instanceof Map || objB instanceof Map) {
     if (!(objA instanceof Map) || !(objB instanceof Map) || objA.size !== objB.size) {
       return false;
     }
-    for (const [key, valueA] of objA) {
-      if (!objB.has(key) || !deepEqual(valueA, objB.get(key))) {
+    const usedKeysB = new Set<unknown>();
+    for (const [keyA, valueA] of objA) {
+      if (objB.has(keyA) && !usedKeysB.has(keyA)) {
+        if (!deepEqual(valueA, objB.get(keyA))) {
+          return false;
+        }
+        usedKeysB.add(keyA);
+        continue;
+      }
+      let matched = false;
+      for (const [keyB, valueB] of objB) {
+        if (!usedKeysB.has(keyB) && deepEqual(keyA, keyB) && deepEqual(valueA, valueB)) {
+          usedKeysB.add(keyB);
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
         return false;
       }
     }
     return true;
   }
 
-  // 7. Set: same size and every member of A is present in B.
+  // 7. Set: same size and every member of A has a deep-equal match in B. Primitive
+  // members use the O(1) has fast path; object members fall back to a deep-equal
+  // search over B's unconsumed members.
   if (objA instanceof Set || objB instanceof Set) {
     if (!(objA instanceof Set) || !(objB instanceof Set) || objA.size !== objB.size) {
       return false;
     }
-    for (const value of objA) {
-      if (!objB.has(value)) {
+    const usedB = new Set<unknown>();
+    for (const valueA of objA) {
+      if (objB.has(valueA) && !usedB.has(valueA)) {
+        usedB.add(valueA);
+        continue;
+      }
+      let matched = false;
+      for (const valueB of objB) {
+        if (!usedB.has(valueB) && deepEqual(valueA, valueB)) {
+          usedB.add(valueB);
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
         return false;
       }
     }

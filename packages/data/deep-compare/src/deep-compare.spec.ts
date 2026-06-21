@@ -84,6 +84,16 @@ describe("deepEqual", () => {
       deepEqual(new Map([["a", { x: 1 }]]), new Map([["a", { x: 1 }]]))
     ).toBe(true);
     expect(deepEqual(new Map([["a", 1]]), { a: 1 })).toBe(false);
+    // Object keys are compared deeply, not by reference.
+    expect(
+      deepEqual(new Map([[{ k: 1 }, "v"]]), new Map([[{ k: 1 }, "v"]]))
+    ).toBe(true);
+    expect(
+      deepEqual(new Map([[{ k: 1 }, "v"]]), new Map([[{ k: 2 }, "v"]]))
+    ).toBe(false);
+    expect(
+      deepEqual(new Map([[{ k: 1 }, "a"]]), new Map([[{ k: 1 }, "b"]]))
+    ).toBe(false);
   });
 
   it("compares Sets by size and members", () => {
@@ -91,5 +101,15 @@ describe("deepEqual", () => {
     expect(deepEqual(new Set([1, 2]), new Set([1, 2, 3]))).toBe(false);
     expect(deepEqual(new Set([1, 2]), new Set([1, 3]))).toBe(false);
     expect(deepEqual(new Set([1, 2]), [1, 2])).toBe(false);
+    // Object members are compared deeply, not by reference.
+    expect(deepEqual(new Set([{ x: 1 }]), new Set([{ x: 1 }]))).toBe(true);
+    expect(deepEqual(new Set([{ x: 1 }]), new Set([{ x: 2 }]))).toBe(false);
+    expect(
+      deepEqual(new Set([{ x: 1 }, { y: 2 }]), new Set([{ y: 2 }, { x: 1 }]))
+    ).toBe(true);
+    // Distinct object members must not both match the same member of B.
+    expect(
+      deepEqual(new Set([{ x: 1 }, { x: 1 }]), new Set([{ x: 1 }, { x: 2 }]))
+    ).toBe(false);
   });
 });

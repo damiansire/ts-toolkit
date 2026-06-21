@@ -105,7 +105,7 @@ Checks if two values (including objects and arrays) are deeply equal.
 - Returns `false` for differences in types (e.g., object vs. array, object vs. primitive).
 - Special-cases built-ins that don't expose their value through enumerable keys: `Date` (by timestamp), `RegExp` (by source + flags), and `Map`/`Set` (by size and contents).
 
-**Note:** `Set` and `Map` are compared with `Set.prototype.has` / `Map.prototype.has`, which use `SameValueZero`. Members or keys that are objects therefore match only by reference, not by deep structure (e.g. `deepEqual(new Set([{ x: 1 }]), new Set([{ x: 1 }]))` returns `false`).
+**Note:** `Set` and `Map` are compared by contents, including object members and keys: primitive members/keys use the O(1) `has`/`get` fast path, while object members/keys fall back to a deep-equal search (so `deepEqual(new Set([{ x: 1 }]), new Set([{ x: 1 }]))` returns `true`). That fallback is O(n²) in the number of object entries.
 
 ## 🤝 Contributing
 
