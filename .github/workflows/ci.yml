@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-test:
-    name: build · test · types · size · packaging
+    name: lint · types · build · test · size · packaging
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -19,7 +19,16 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
-      - run: npm install
+      # Instalacion reproducible: respeta package-lock.json y falla si esta desincronizado.
+      - run: npm ci
+
+      # Gate de estilo/correctitud estatica: ESLint sobre todo el arbol.
+      - name: Lint
+        run: npm run lint
+
+      # Gate de tipos del codigo fuente (no solo los type-tests): tsc estricto sobre la base.
+      - name: Typecheck
+        run: npm run typecheck
 
       # Runtime: build every package, then run every package's test suite.
       - name: Build

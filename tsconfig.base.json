@@ -1,6 +1,10 @@
 {
   "// nota": "Base estricta robada de TanStack/query (refs/ts-libs/from-tanstack-query.md). Cada paquete la extiende y solo define target/module/outDir/rootDir.",
   "compilerOptions": {
+    "target": "ES2021",
+    "lib": ["ES2021"],
+    "module": "commonjs",
+    "moduleResolution": "node",
     "declaration": true,
     "declarationMap": true,
     "esModuleInterop": true,
