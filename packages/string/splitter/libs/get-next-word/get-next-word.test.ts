@@ -7,9 +7,7 @@ describe("getNextWord -> Typescript test", () => {
     describe(`${testCase.description}`, () => {
       const options = {
         breakCharacters: ["{", "}", ";", ":", ",", "=", "+", "(", ")", ".", " "],
-        breakWords: [],
         ignoreCharacters: ["\n", "\t", " "],
-        ignoreWords: [],
         customRules: [
           {
             open: '"',

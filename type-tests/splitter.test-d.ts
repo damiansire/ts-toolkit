@@ -11,10 +11,15 @@ expectTypeOf(result).toEqualTypeOf<string[]>();
 // Optional fields are genuinely optional; customRules is required.
 customSplit("a b", {
   breakCharacters: [" "],
-  breakWords: ["and"],
   ignoreCharacters: ["\n"],
-  ignoreWords: ["the"],
   customRules: [{ open: "<", closed: [">"] }],
+});
+
+// Negative: removed no-op options are no longer accepted.
+customSplit("a b", {
+  // @ts-expect-error `breakWords` was removed (was a silent no-op).
+  breakWords: ["and"],
+  customRules: [],
 });
 
 // Negative: customRules is required.

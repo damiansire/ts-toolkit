@@ -81,9 +81,11 @@ export const typescriptTestCases: GetNextWordParameters[] = [
         endIndex: 53,
       },
       {
+        // Break char consuming the final position: the string is fully consumed,
+        // so endWordIndex is null (consistent with any token that reaches the end).
         index: 54,
         word: "}",
-        endIndex: 54,
+        endIndex: null,
       },
       {
         index: 55,
@@ -185,8 +187,8 @@ export const typescriptTestCases: GetNextWordParameters[] = [
       { index: 129, word: '"Blocked"', endIndex: 137 },
       { index: 138, word: ",", endIndex: 138 },
       { index: 138, word: ",", endIndex: 138 },
-      { index: 139, word: "}", endIndex: 140 },
-      { index: 140, word: "}", endIndex: 140 },
+      { index: 139, word: "}", endIndex: null },
+      { index: 140, word: "}", endIndex: null },
     ],
   },
 ];

@@ -4,10 +4,11 @@ export interface Rule {
 }
 
 export interface CustomSplitOptions {
+  /** Single characters that terminate the current token and are emitted as their own token. */
   breakCharacters?: string[];
-  breakWords?: string[];
+  /** Single characters skipped while scanning (e.g. whitespace, newlines, tabs). */
   ignoreCharacters?: string[];
-  ignoreWords?: string[];
+  /** Open/close delimiter rules that keep a delimited span (e.g. a quoted string) intact. */
   customRules: Rule[];
 }
 
