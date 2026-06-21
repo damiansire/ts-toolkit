@@ -8,7 +8,10 @@ class DateWizard {
       );
     }
 
-    const [day, month, year] = dateString.split("-").map(Number);
+    const parts = dateString.split("-").map(Number);
+    const day = parts[0]!;
+    const month = parts[1]!;
+    const year = parts[2]!;
     const timestamp = Date.UTC(year, month - 1, day);
     const date = new Date(timestamp);
 
