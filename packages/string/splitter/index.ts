@@ -1,6 +1,5 @@
 import { CustomSplitOptions, IterationData } from "./types";
 import { getNextWord } from "./libs/get-next-word/get-next-word";
-const fs = require("fs");
 
 export const customSplit = (rawData: string, options: CustomSplitOptions) => {
   let secuenceArray: string[] = [];
