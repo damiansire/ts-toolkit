@@ -2,72 +2,115 @@
  * Checks if two values (including objects and arrays) are deeply equal.
  * Performs a recursive comparison of properties and elements.
  *
+ * Special-cased built-ins (compared by value, not by enumerable keys, which they
+ * don't expose): `Date` (by timestamp), `RegExp` (by source + flags), `Map` and
+ * `Set` (by size and contents). `NaN` is treated as equal to itself.
+ *
  * @param objA The first value to compare.
  * @param objB The second value to compare.
  * @returns true if the values are deeply equal, false otherwise.
  */
-const deepEqual = (objA: any, objB: any): boolean => {
-  // 1. Strict equality check (reference and primitives)
-  // If they are the exact same object or primitive, they are equal.
+const deepEqual = (objA: unknown, objB: unknown): boolean => {
+  // 1. Strict equality check (reference and primitives).
+  // Covers identical references and equal primitives in one shot.
   if (objA === objB) {
     return true;
   }
 
-  // 2. Check if either is null or not of type 'object'
-  // If one is not an object (or is null) and they are not === (checked above), they are not equal.
-  // This covers primitives, null, and undefined that did not pass strict equality.
+  // 2. NaN is the only value not equal to itself under ===; treat NaN === NaN as equal.
+  if (typeof objA === "number" && typeof objB === "number") {
+    return Number.isNaN(objA) && Number.isNaN(objB);
+  }
+
+  // 3. Beyond this point both must be non-null objects, otherwise (they failed ===)
+  // they cannot be equal. This covers primitives, null and undefined.
   if (objA === null || typeof objA !== "object" || objB === null || typeof objB !== "object") {
     return false;
   }
 
-  // 3. Check if both are arrays
+  // 4. Date: compare by timestamp. Object.keys(new Date()) is [], so the generic
+  // key comparison below would wrongly call two different Dates equal.
+  if (objA instanceof Date || objB instanceof Date) {
+    return objA instanceof Date && objB instanceof Date && objA.getTime() === objB.getTime();
+  }
+
+  // 5. RegExp: compare by source and flags (also key-less under Object.keys).
+  if (objA instanceof RegExp || objB instanceof RegExp) {
+    return (
+      objA instanceof RegExp &&
+      objB instanceof RegExp &&
+      objA.source === objB.source &&
+      objA.flags === objB.flags
+    );
+  }
+
+  // 6. Map: same size and each key maps to a deeply-equal value.
+  if (objA instanceof Map || objB instanceof Map) {
+    if (!(objA instanceof Map) || !(objB instanceof Map) || objA.size !== objB.size) {
+      return false;
+    }
+    for (const [key, valueA] of objA) {
+      if (!objB.has(key) || !deepEqual(valueA, objB.get(key))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // 7. Set: same size and every member of A is present in B.
+  if (objA instanceof Set || objB instanceof Set) {
+    if (!(objA instanceof Set) || !(objB instanceof Set) || objA.size !== objB.size) {
+      return false;
+    }
+    for (const value of objA) {
+      if (!objB.has(value)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // 8. Arrays: same length, elementwise deep-equal.
   const isArrayA = Array.isArray(objA);
   const isArrayB = Array.isArray(objB);
 
   if (isArrayA && isArrayB) {
-    // If both are arrays, check length
     if (objA.length !== objB.length) {
       return false;
     }
-    // Compare each element recursively
     for (let i = 0; i < objA.length; i++) {
       if (!deepEqual(objA[i], objB[i])) {
         return false;
       }
     }
-    // If all elements are equal, the arrays are equal
     return true;
   }
 
-  // 4. Check if one is an array and the other is not
+  // 9. One is an array and the other is a plain object: not equal.
   if (isArrayA !== isArrayB) {
     return false;
   }
 
-  // 5. If we get here, both are objects (but not arrays)
-  // Check the keys (own properties)
-  const keysA = Object.keys(objA);
-  const keysB = Object.keys(objB);
+  // 10. Plain objects: compare own enumerable keys.
+  const recordA = objA as Record<string, unknown>;
+  const recordB = objB as Record<string, unknown>;
+  const keysA = Object.keys(recordA);
+  const keysB = Object.keys(recordB);
 
-  // Check if they have the same number of keys
   if (keysA.length !== keysB.length) {
     return false;
   }
 
-  // Check if all keys and values match
   for (const key of keysA) {
-    // Check if B has the same key
-    // We use Object.prototype.hasOwnProperty.call for safety
-    if (!Object.prototype.hasOwnProperty.call(objB, key)) {
+    // Use Object.prototype.hasOwnProperty.call for safety against prototype pollution.
+    if (!Object.prototype.hasOwnProperty.call(recordB, key)) {
       return false;
     }
-    // Recursively compare the values of the key
-    if (!deepEqual(objA[key], objB[key])) {
+    if (!deepEqual(recordA[key], recordB[key])) {
       return false;
     }
   }
 
-  // If all keys and values match, the objects are equal
   return true;
 };
 
