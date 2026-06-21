@@ -1,0 +1,17 @@
+{
+  "// nota": "Chequea los *.test-d.ts contra los paquetes YA construidos (resuelve via exports map -> dist/.d.ts), tal como los ve un consumidor. Requiere `npm run build` antes. Solo type-check, no emite.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "noUnusedLocals": false,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"]
+  },
+  "include": ["type-tests/**/*.test-d.ts"]
+}

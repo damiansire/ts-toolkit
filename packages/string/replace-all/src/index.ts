@@ -19,9 +19,8 @@ function replaceAllCustom(
   return text.replaceAll(from, to);
 }
 
-export default replaceAllCustom;
-
-// For CommonJS default export support
-module.exports = replaceAllCustom;
-module.exports.default = replaceAllCustom;
-module.exports.__esModule = true;
+// CommonJS package: the sole runtime export is the function itself.
+// `export =` keeps the emitted `.d.ts` in lockstep with `module.exports = fn`,
+// so consumers under node16/bundler resolution don't need a spurious `.default`
+// access (and bundlers don't trip over a hand-written `__esModule` flag).
+export = replaceAllCustom;

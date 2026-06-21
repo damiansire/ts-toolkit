@@ -7,13 +7,34 @@ on:
 
 jobs:
   build-test:
+    name: build · test · types · size · packaging
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm install
-      - run: npm test
-      - run: npm run build
+
+      # Runtime: build every package, then run every package's test suite.
+      - name: Build
+        run: npm run build
+      - name: Test
+        run: npm test
+
+      # Higiene de tipos: los *.test-d.ts verifican la inferencia de la API publica.
+      - name: Type-tests
+        run: npm run test:types
+
+      # Presupuesto de tamano por paquete (gzip).
+      - name: Bundle-size budget
+        run: npm run size
+
+      # Empaquetado correcto: exports maps + tipos resolubles (publint + attw).
+      - name: Packaging (publint + attw)
+        run: npm run check:packaging

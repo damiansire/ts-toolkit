@@ -12,6 +12,12 @@
     "./package.json": "./package.json"
   },
   "sideEffects": false,
+  "attw": {
+    "// nota": "Paquete ESM-only a proposito (type: module, solo condicion import). attw avisa que un consumidor CJS necesita dynamic import (cjs-resolves-to-esm); es el comportamiento esperado de un paquete ESM puro, no un defecto de empaquetado.",
+    "ignoreRules": [
+      "cjs-resolves-to-esm"
+    ]
+  },
   "scripts": {
     "build": "tsc",
     "test": "jest",

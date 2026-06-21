@@ -1,0 +1,44 @@
+[
+  {
+    "name": "objects-deep-compare (gzip)",
+    "path": "packages/data/deep-compare/dist/index.js",
+    "limit": "1 kB",
+    "gzip": true
+  },
+  {
+    "name": "counterweight-stack (gzip)",
+    "path": "packages/data/counterweight-stack/dist/index.js",
+    "limit": "1 kB",
+    "gzip": true
+  },
+  {
+    "name": "json-scan (gzip)",
+    "path": "packages/data/json-scan/dist/index.js",
+    "limit": "1 kB",
+    "gzip": true
+  },
+  {
+    "name": "date-wizard-pro (gzip)",
+    "path": "packages/date/date-wizard/dist/index.js",
+    "limit": "1.5 kB",
+    "gzip": true
+  },
+  {
+    "name": "html-code-parser (gzip)",
+    "path": "packages/string/html-parser/dist/index.js",
+    "limit": "1.5 kB",
+    "gzip": true
+  },
+  {
+    "name": "replace-all-custom (gzip)",
+    "path": "packages/string/replace-all/dist/index.js",
+    "limit": "1 kB",
+    "gzip": true
+  },
+  {
+    "name": "custom-string-splitter (gzip)",
+    "path": "packages/string/splitter/dist/index.js",
+    "limit": "1 kB",
+    "gzip": true
+  }
+]

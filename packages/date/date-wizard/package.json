@@ -16,6 +16,12 @@
   "files": [
     "dist"
   ],
+  "attw": {
+    "// nota": "El export es la clase por default (export = DateWizard). Sus metodos estaticos (addDays, etc.) se acceden via la clase, no como named imports; attw los reporta como 'named-exports' inalcanzables en ESM. Es esperado para una clase CJS con estaticos.",
+    "ignoreRules": [
+      "named-exports"
+    ]
+  },
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "test": "jest --testMatch \"**/src/**/*.spec.ts\"",
