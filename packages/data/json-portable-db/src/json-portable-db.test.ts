@@ -78,7 +78,10 @@ describe("JsonPortableDB", () => {
     col.insert({ id: 1, v: 1 });
     col.insert({ id: 2, v: 2 });
     expect(saved).not.toHaveBeenCalled();
-    await new Promise<void>((resolve) => setTimeout(resolve, 70));
+    // Wait well past the 40ms debounce window. The margin is generous on purpose:
+    // under parallel test load the debounce timer itself can be scheduled late,
+    // and a tight wait made this assertion flaky.
+    await new Promise<void>((resolve) => setTimeout(resolve, 200));
     expect(saved).toHaveBeenCalledTimes(1);
     await db.disconnect();
   });

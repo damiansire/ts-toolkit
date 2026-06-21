@@ -106,6 +106,54 @@ describe("R1 — Data loss on unclean shutdown", () => {
 });
 
 // ---------------------------------------------------------------------------
+// P3 — connect() must not silently drop rows without a numeric id
+// ---------------------------------------------------------------------------
+describe("P3 — rows without numeric id are surfaced as an observable error", () => {
+  let cleanup: string | null = null;
+
+  afterEach(async () => {
+    if (cleanup !== null) {
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
+      cleanup = null;
+    }
+  });
+
+  it("emits an `error` event reporting how many rows were dropped on connect", async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, "..");
+
+    // File produced by another version/producer: string ids and a missing id.
+    await writeFile(
+      path,
+      JSON.stringify({
+        items: [
+          { id: 1, v: "ok" },
+          { id: "abc", v: "string-id" },
+          { v: "no-id" },
+        ],
+      }) + "\n",
+      "utf8",
+    );
+
+    const db = new JsonPortableDB({ path, debounceMs: 10_000 });
+    const errors: Error[] = [];
+    db.on("error", (e: Error) => errors.push(e));
+
+    await db.connect();
+
+    // The drop is no longer silent.
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.message).toContain("2");
+
+    const col = db.collection<{ id: number; v: string }>("items");
+    expect(col.size).toBe(1);
+    expect(col.get(1)?.v).toBe("ok");
+
+    await db.disconnect();
+  });
+});
+
+// ---------------------------------------------------------------------------
 // R2 — Race condition: two flush() calls can run in parallel
 // ---------------------------------------------------------------------------
 describe("R2 — Concurrent flush race condition", () => {

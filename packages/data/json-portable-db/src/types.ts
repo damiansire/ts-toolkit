@@ -8,6 +8,11 @@ export interface JsonPortableDBOptions {
   debounceMs?: number;
   /** Whether to sort keys by id during serialization. Defaults to true. */
   sortOnSerialize?: boolean;
+  /**
+   * Sink for non-fatal warnings (scale thresholds, etc.). Defaults to `console.warn`.
+   * Inject a custom sink to decouple the store from `console` for tests or structured logging.
+   */
+  onWarn?: (message: string) => void;
 }
 
 /** Payload emitted after successful persistence. */
@@ -20,6 +25,12 @@ export interface PersistenceHost {
   notifyError(error: Error): void;
   markDirty(): void;
   scheduleSave(): void;
+  /**
+   * Signals that a mutation may have changed the id ordering of a collection
+   * (insert/delete). In-place upserts that don't add or remove ids should NOT
+   * call this, so `serialize()` can skip the sort when order is unchanged.
+   */
+  markOrderChanged(): void;
 }
 
 /** Storable document: must include a numeric `id` as primary key in memory. */

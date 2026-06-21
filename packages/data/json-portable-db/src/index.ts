@@ -18,8 +18,12 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   private readonly storage: Storage;
   private readonly debounceMs: number;
   private readonly maps = new Map<string, Map<number, unknown>>();
+  /** Cache of the last serialized (and possibly sorted) row order, reused across flushes. */
+  private readonly serializeCache = new Map<string, unknown[]>();
   private connected = false;
   private dirty = false;
+  /** True when an insert/delete/create may have changed id ordering since the last serialize. */
+  private orderDirty = true;
   private flushing = false;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private signalTrapped = false;
@@ -55,6 +59,10 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
 
   markDirty(): void {
     this.dirty = true;
+  }
+
+  markOrderChanged(): void {
+    this.orderDirty = true;
   }
 
   scheduleSave(): void {
@@ -116,17 +124,22 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
     }
 
     this.maps.clear();
+    this.serializeCache.clear();
+    this.orderDirty = true;
     let totalRecords = 0;
+    let droppedRecords = 0;
 
     for (const [name, rows] of Object.entries(disk)) {
       const byId = new Map<number, unknown>();
       for (const row of rows) {
         if (row === null || typeof row !== "object" || Array.isArray(row)) {
+          droppedRecords++;
           continue;
         }
         const rec = row as Record<string, unknown>;
         const id = rec["id"];
         if (typeof id !== "number" || !Number.isFinite(id)) {
+          droppedRecords++;
           continue;
         }
         byId.set(id, rec as unknown);
@@ -135,18 +148,36 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
       this.maps.set(name, byId);
     }
 
+    if (droppedRecords > 0) {
+      // The next flush rewrites the file from memory only, so any row we drop here
+      // is lost on disk. Surface it as an observable `error` event (instead of a
+      // silent drop) so the consumer can react before persisting overwrites them.
+      this.emit(
+        "error",
+        new Error(
+          `json-portable-db: se descartaron ${droppedRecords} fila(s) sin id numérico finito al conectar; ` +
+            "el próximo flush las eliminará del disco. Asegure que cada fila tenga un `id` numérico.",
+        ),
+      );
+    }
+
     this.warnIfScaleExceeded(totalRecords);
     this.connected = true;
   }
 
+  private warn(message: string): void {
+    const sink = this.options.onWarn ?? ((m: string) => console.warn(m));
+    sink(message);
+  }
+
   private warnIfScaleExceeded(total: number): void {
     if (total > HARD_LIMIT_RECORDS) {
-      console.warn(
+      this.warn(
         `[json-portable-db] ${total} registros superan el límite duro (~${HARD_LIMIT_RECORDS}). ` +
           "Riesgo alto de uso de memoria y tiempos de serialización; se recomienda migrar a SQLite (o similar).",
       );
     } else if (total > COMFORT_ZONE_RECORDS) {
-      console.warn(
+      this.warn(
         `[json-portable-db] ${total} registros superan la zona cómoda (≤ ${COMFORT_ZONE_RECORDS}). ` +
           "Revise latencias de `connect`/`flush` y el tamaño del archivo en disco.",
       );
@@ -169,18 +200,28 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   }
 
   private serialize(): Record<string, unknown[]> {
+    const sort = this.options.sortOnSerialize !== false;
+    // When ordering hasn't changed (only in-place upserts since the last flush) we
+    // can reuse the cached row arrays — they still reference the same (mutated)
+    // objects — and skip the O(n log n) sort entirely.
+    const reuse = sort && !this.orderDirty;
+
     const out: Record<string, unknown[]> = {};
     for (const [name, map] of this.maps) {
-      let rows = [...map.values()];
-      if (this.options.sortOnSerialize !== false) {
-        rows.sort((a, b) => {
-          const ia = (a as WithId).id;
-          const ib = (b as WithId).id;
-          return ia - ib;
-        });
+      let rows: unknown[];
+      const cached = this.serializeCache.get(name);
+      if (reuse && cached !== undefined && cached.length === map.size) {
+        rows = cached;
+      } else {
+        rows = [...map.values()];
+        if (sort) {
+          rows.sort((a, b) => (a as WithId).id - (b as WithId).id);
+        }
+        this.serializeCache.set(name, rows);
       }
       out[name] = rows;
     }
+    this.orderDirty = false;
     return out;
   }
 

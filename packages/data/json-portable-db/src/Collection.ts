@@ -23,6 +23,7 @@ export class Collection<T extends WithId> {
     }
     this.byId.set(id, { ...doc });
     this.host.markDirty();
+    this.host.markOrderChanged();
     this.host.scheduleSave();
   }
 
@@ -57,10 +58,15 @@ export class Collection<T extends WithId> {
   upsert(id: number, patch: Partial<T>): Promise<void> {
     const current = this.byId.get(id);
     if (current !== undefined) {
-      Object.assign(current as object, patch as object);
+      // In-place merge: keeps the existing id, doesn't change collection ordering.
+      Object.assign(current, patch);
     } else {
+      // New row: `patch` plus the provided `id`. If `patch` doesn't carry the
+      // remaining required fields of T, the row is partial by the caller's choice
+      // (the same Partial<T> contract the signature advertises).
       const created = { id, ...patch } as T;
       this.byId.set(id, created);
+      this.host.markOrderChanged();
     }
     this.host.markDirty();
     this.host.scheduleSave();
@@ -75,6 +81,7 @@ export class Collection<T extends WithId> {
     const deleted = this.byId.delete(id);
     if (deleted) {
       this.host.markDirty();
+      this.host.markOrderChanged();
       this.host.scheduleSave();
     }
     return deleted;

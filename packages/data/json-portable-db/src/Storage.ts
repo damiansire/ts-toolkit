@@ -1,7 +1,13 @@
 import { access, copyFile, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { dirname } from "node:path";
 
 const BACKUP_SLOTS = 5 as const;
+
+/** Narrows an unknown caught value to a Node `ErrnoException` (so reading `.code` is safe). */
+function isErrnoException(err: unknown): err is NodeJS.ErrnoException {
+  return err instanceof Error && "code" in err;
+}
 
 /**
  * File system access: reading, serialization, and atomic writing (tmp + rename).
@@ -18,8 +24,7 @@ export class Storage {
     try {
       await access(this.filePath);
     } catch (err) {
-      const e = err as NodeJS.ErrnoException;
-      if (e.code === "ENOENT") {
+      if (isErrnoException(err) && err.code === "ENOENT") {
         return {};
       }
       throw err;
@@ -48,11 +53,13 @@ export class Storage {
    */
   async save(payload: Record<string, unknown[]>): Promise<void> {
     const dir = dirname(this.filePath);
-    const tmpPath = `${this.filePath}.tmp`;
+    // Unguessable, per-write tmp name + exclusive create ('wx') so we never follow
+    // a pre-existing symlink planted at a predictable path (TOCTOU hardening).
+    const tmpPath = `${this.filePath}.${randomUUID()}.tmp`;
     await mkdir(dir, { recursive: true });
     const body = `${JSON.stringify(payload)}\n`;
 
-    const fh = await open(tmpPath, "w");
+    const fh = await open(tmpPath, "wx");
     try {
       await fh.writeFile(body, "utf8");
       await fh.datasync();
@@ -60,11 +67,18 @@ export class Storage {
       await fh.close();
     }
 
-    if (this.backup) {
-      await this.rotateBackups();
+    try {
+      if (this.backup) {
+        await this.rotateBackups();
+      }
+      await rename(tmpPath, this.filePath);
+    } catch (err) {
+      // Don't leave the orphan tmp behind if the rename/backup step fails.
+      await unlink(tmpPath).catch(() => {
+        /* best-effort cleanup */
+      });
+      throw err;
     }
-
-    await rename(tmpPath, this.filePath);
   }
 
   /** Shifts `.bak.4→.bak.5`, … and copies the current file to `.bak.1`. */
@@ -72,8 +86,7 @@ export class Storage {
     try {
       await access(this.filePath);
     } catch (err) {
-      const e = err as NodeJS.ErrnoException;
-      if (e.code === "ENOENT") {
+      if (isErrnoException(err) && err.code === "ENOENT") {
         return;
       }
       throw err;
