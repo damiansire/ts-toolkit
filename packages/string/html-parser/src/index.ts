@@ -1,16 +1,35 @@
-export function isTag(str: string): boolean {
-  // Normalize the string by trimming and converting to lowercase
-  str = str.trim().toLowerCase();
+/** Hard upper bound on input length before evaluating the tag regex (defense in depth). */
+const MAX_TAG_LENGTH = 10_000;
 
-  // Check for valid start and end characters
-  if (!str.startsWith("<") || (!str.endsWith(">") && !str.endsWith("/>"))) {
+/**
+ * Returns whether `str` is a single, well-formed HTML tag (opening, closing or
+ * self-closing, optionally with attributes including Angular-style bindings).
+ *
+ * The matcher is linear (no nested ambiguous quantifiers) and bounded by
+ * {@link MAX_TAG_LENGTH}, so it is safe to run over untrusted input without
+ * risking catastrophic regex backtracking (ReDoS).
+ *
+ * @param str The string to test.
+ * @returns true if `str` is a valid single HTML tag, false otherwise.
+ * @example
+ * isTag("<div>"); // Returns: true
+ * isTag('<img src="a.png" />'); // Returns: true
+ * isTag("not a tag"); // Returns: false
+ */
+export function isTag(str: string): boolean {
+  if (str.length > MAX_TAG_LENGTH) {
     return false;
   }
-
-  // Enhanced Regex (Case-insensitive, Handles attributes, and spaces correctly, plus Angular events)
-  const tagRegex =
-    /^<\/?[a-z][\w-]*(\s+[\w-\[\]]*(?:(?:\(\s*\w+\s*\))?=\s*(?:".*?"|'.*?'|[^'">\s]+))?)*\s*\/?>$/;
-
+  str = str.trim().toLowerCase();
+  if (!str.startsWith("<") || !str.endsWith(">")) {
+    return false;
+  }
+  // Linear matcher: each attribute group starts with `\s+` and then REQUIRES at
+  // least one attribute-name char, so a run of spaces can't be partitioned
+  // ambiguously across `*` iterations (the source of the old ReDoS).
+  const attrName = "[(\\[]{0,2}[\\w:.\\-$]+[)\\]]{0,2}";
+  const attrValue = "=\\s*(?:\"[^\"]*\"|'[^']*'|\\{[^}]*\\}|[^'\">\\s]+)";
+  const tagRegex = new RegExp(`^</?[a-z][\\w-]*(?:\\s+${attrName}(?:${attrValue})?)*\\s*/?>$`);
   return tagRegex.test(str);
 }
 
@@ -29,12 +48,12 @@ export function isTag(str: string): boolean {
  * @returns An array of element and text-node strings, in document order.
  */
 export function splitHtmlIntoElements(htmlString: string) {
-  let allElements: string[] = [];
+  const allElements: string[] = [];
   let currentElement = "";
   let currentScopeOpenTag = 0;
   let lastTextIndex = -1;
   for (let i = 0; i < htmlString.length; i++) {
-    let caracter = htmlString[i];
+    const caracter = htmlString[i];
     if (caracter === "<") {
       currentScopeOpenTag++;
       if (currentScopeOpenTag === 1) {

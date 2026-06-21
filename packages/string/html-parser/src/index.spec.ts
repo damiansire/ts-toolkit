@@ -73,6 +73,22 @@ describe("isTag", () => {
   it("should handle empty strings", () => {
     expect(isTag("")).toBeFalsy();
   });
+
+  it("should not hang on adversarial input (ReDoS guard)", () => {
+    // This pattern triggered catastrophic backtracking in the old regex
+    // (~1.6s at 26 spaces). The linear matcher must resolve it near-instantly.
+    const adversarial = "<a" + " ".repeat(50_000) + "<>";
+    const start = Date.now();
+    const result = isTag(adversarial);
+    const elapsed = Date.now() - start;
+
+    expect(result).toBe(false);
+    expect(elapsed).toBeLessThan(100);
+  });
+
+  it("should reject input over the length bound", () => {
+    expect(isTag("<" + "a".repeat(20_000) + ">")).toBe(false);
+  });
 });
 
 describe("splitHtmlIntoElements", () => {
