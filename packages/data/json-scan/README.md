@@ -119,7 +119,7 @@ This function is used to asynchronously load and parse a JSON file from a specif
 #### Usage
 
 ```javascript
-const loadJSONFile = require("json-scan");
+const { loadJSONFile } = require("json-scan");
 
 (async () => {
   try {
@@ -151,7 +151,7 @@ Damian Sire - [LinkedIn](https://www.linkedin.com/in/damiansire/) - [Twitter](ht
 
 ## License
 
-Anyone can use this library for free.
+MIT
 
 ## Acknowledgments
 
