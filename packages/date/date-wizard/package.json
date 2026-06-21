@@ -4,9 +4,17 @@
   "description": "Lightweight date manipulation and formatting (add/subtract days, dd-mm-yyyy formatting) for JavaScript/TypeScript projects.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "sideEffects": false,
   "files": [
-    "dist/**/*"
+    "dist"
   ],
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",

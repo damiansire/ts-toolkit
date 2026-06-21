@@ -3,6 +3,14 @@
   "version": "1.0.7",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "sideEffects": false,
   "scripts": {
     "build": "tsc",
@@ -11,10 +19,9 @@
     "publish": "npm run build && npm run test && npm publish"
   },
   "files": [
-    "dist/**/*",
+    "dist",
     "LICENSE",
-    "README.md",
-    "package.json"
+    "README.md"
   ],
   "keywords": [],
   "author": "",

@@ -2,9 +2,25 @@
   "name": "json-scan",
   "version": "1.0.3",
   "description": "node js module responsible for parsing JSON files and providing information about them",
-  "main": "src/index.js",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsc",
     "test": "mocha \"test/unit/**/*.test.js\"",
     "integration": "npm pack && npm install json-scan-1.0.3.tgz && mocha test/"
   },
@@ -25,6 +41,8 @@
   "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/json-scan#readme",
   "devDependencies": {
     "chai": "^4.3.8",
-    "mocha": "^10.2.0"
+    "mocha": "^10.2.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3"
   }
 }
