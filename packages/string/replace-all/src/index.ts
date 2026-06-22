@@ -7,10 +7,7 @@
  *   * `to`: The string to be used as a replacement.
  * @returns {string} A new string with all occurrences of the `from` string replaced by the `to` string.
  */
-function replaceAllCustom(
-  text: string,
-  replacements: { from: string; to: string }
-): string {
+function replaceAllCustom(text: string, replacements: { from: string; to: string }): string {
   const { from, to } = replacements;
   // Treat `from` as a literal string (as the signature promises), not a regex.
   // String.prototype.replaceAll (ES2021) replaces every literal occurrence safely,

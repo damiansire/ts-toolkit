@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile } from 'node:fs/promises';
 
 /**
  * Reads a UTF-8 text file from disk.
@@ -8,5 +8,5 @@ import { readFile } from "node:fs/promises";
  * @throws Re-throws any filesystem error (e.g. the file does not exist).
  */
 export const readTxt = async (filePath: string): Promise<string> => {
-  return readFile(filePath, "utf-8");
+  return readFile(filePath, 'utf-8');
 };

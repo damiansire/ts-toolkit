@@ -18,13 +18,13 @@ const deepEqual = (objA: unknown, objB: unknown): boolean => {
   }
 
   // 2. NaN is the only value not equal to itself under ===; treat NaN === NaN as equal.
-  if (typeof objA === "number" && typeof objB === "number") {
+  if (typeof objA === 'number' && typeof objB === 'number') {
     return Number.isNaN(objA) && Number.isNaN(objB);
   }
 
   // 3. Beyond this point both must be non-null objects, otherwise (they failed ===)
   // they cannot be equal. This covers primitives, null and undefined.
-  if (objA === null || typeof objA !== "object" || objB === null || typeof objB !== "object") {
+  if (objA === null || typeof objA !== 'object' || objB === null || typeof objB !== 'object') {
     return false;
   }
 

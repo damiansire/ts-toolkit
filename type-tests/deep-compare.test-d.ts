@@ -1,5 +1,5 @@
-import { expectTypeOf } from "expect-type";
-import { deepEqual } from "objects-deep-compare";
+import { expectTypeOf } from 'expect-type';
+import { deepEqual } from 'objects-deep-compare';
 
 // The public API is the named export `deepEqual`.
 expectTypeOf(deepEqual).toBeFunction();
@@ -12,7 +12,7 @@ expectTypeOf(deepEqual).returns.toEqualTypeOf<boolean>();
 // Real consumer calls infer to boolean.
 expectTypeOf(deepEqual({ a: 1 }, { a: 1 })).toEqualTypeOf<boolean>();
 expectTypeOf(deepEqual([1, 2], [1, 2])).toEqualTypeOf<boolean>();
-expectTypeOf(deepEqual(1, "x")).toEqualTypeOf<boolean>();
+expectTypeOf(deepEqual(1, 'x')).toEqualTypeOf<boolean>();
 
 // Because the params are `unknown`, mismatched types must NOT be a type error.
 deepEqual(new Date(), new Map());

@@ -1,0 +1,11 @@
+# Build artifacts and deps
+**/dist/**
+**/dist-test/**
+**/coverage/**
+node_modules/
+
+# Lockfiles (managed by npm)
+**/package-lock.json
+
+# Intentionally malformed fixtures used by json-scan's validity tests.
+packages/data/json-scan/test/mocks/validity/invalid.json

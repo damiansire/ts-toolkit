@@ -1,10 +1,10 @@
 // Medición Fase 2 — json-scan. NO modifica código de producción.
 // Pone a prueba las 2 hipótesis "críticas" de G.
-import { createRequire } from "node:module";
+import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { getByTag, getJSONShape } = require("./src/libs/gets.js");
+const { getByTag, getJSONShape } = require('./src/libs/gets.js');
 
-const fmt = (n) => n.toLocaleString("en-US");
+const fmt = (n) => n.toLocaleString('en-US');
 const ms = (n) => `${n.toFixed(3)} ms`;
 
 // ---------------------------------------------------------------------------
@@ -13,7 +13,7 @@ const ms = (n) => `${n.toFixed(3)} ms`;
 
 // JSON anidado por OBJETOS: { a: { a: { a: ... { tag: 1 } } } }  -> profundidad N
 function buildDeepObject(depth) {
-  let node = { tag: 1, leaf: "x" };
+  let node = { tag: 1, leaf: 'x' };
   for (let i = 0; i < depth; i++) {
     node = { a: node, b: i };
   }
@@ -33,7 +33,7 @@ function buildDeepArray(depth) {
 function buildWideUniform(n) {
   const arr = new Array(n);
   for (let i = 0; i < n; i++) {
-    arr[i] = { id: i, name: "node", active: true, score: 1.5 };
+    arr[i] = { id: i, name: 'node', active: true, score: 1.5 };
   }
   return arr;
 }
@@ -43,7 +43,7 @@ function buildWideUniform(n) {
 function buildWideUnique(n) {
   const arr = new Array(n);
   for (let i = 0; i < n; i++) {
-    arr[i] = { id: i, blob: "v" + i };
+    arr[i] = { id: i, blob: 'v' + i };
   }
   return arr;
 }
@@ -51,7 +51,7 @@ function buildWideUnique(n) {
 // Objeto plano con N keys (caso getShape sobre objeto grande, sin arrays)
 function buildFlatObject(n) {
   const obj = {};
-  for (let i = 0; i < n; i++) obj["k" + i] = i;
+  for (let i = 0; i < n; i++) obj['k' + i] = i;
   return obj;
 }
 
@@ -86,7 +86,9 @@ function probeDepth(label, builder, fn) {
 
 // Búsqueda binaria de la profundidad exacta de RangeError (objetos)
 function findExactBreakDepth(builder, fn) {
-  let lo = 1, hi = 200_000, broke = false;
+  let lo = 1,
+    hi = 200_000,
+    broke = false;
   // expandir hasta encontrar uno que rompa
   while (hi <= 2_000_000) {
     try {
@@ -102,8 +104,13 @@ function findExactBreakDepth(builder, fn) {
   while (hi - lo > 50) {
     const mid = Math.floor((lo + hi) / 2);
     let ok = true;
-    try { fn(builder(mid)); } catch { ok = false; }
-    if (ok) lo = mid; else hi = mid;
+    try {
+      fn(builder(mid));
+    } catch {
+      ok = false;
+    }
+    if (ok) lo = mid;
+    else hi = mid;
   }
   return `rompe entre ${fmt(lo)} y ${fmt(hi)} niveles`;
 }
@@ -127,7 +134,7 @@ function scaling(label, builder, fn) {
       const t1 = performance.now();
       best = Math.min(best, t1 - t0);
     }
-    let ratio = "—";
+    let ratio = '—';
     if (prev) {
       const grow = best / prev.t;
       const nGrow = n / prev.n;
@@ -135,7 +142,9 @@ function scaling(label, builder, fn) {
       ratio = `x${grow.toFixed(2)} (N x${nGrow.toFixed(1)}; lineal esperaría x${nGrow.toFixed(1)}, cuadrático x${(nGrow * nGrow).toFixed(1)})`;
     }
     const perNode = (best / n) * 1000; // microsegundos por nodo
-    console.log(`  N=${fmt(n).padStart(11)}: ${ms(best).padStart(12)}  | ${perNode.toFixed(4)} us/nodo | crecimiento ${ratio}`);
+    console.log(
+      `  N=${fmt(n).padStart(11)}: ${ms(best).padStart(12)}  | ${perNode.toFixed(4)} us/nodo | crecimiento ${ratio}`,
+    );
     prev = { n, t: best };
   }
 }
@@ -143,23 +152,33 @@ function scaling(label, builder, fn) {
 // ---------------------------------------------------------------------------
 // RUN
 // ---------------------------------------------------------------------------
-console.log("=".repeat(70));
-console.log("MEDICIÓN json-scan — datos sintéticos");
+console.log('='.repeat(70));
+console.log('MEDICIÓN json-scan — datos sintéticos');
 console.log(`node ${process.version} | stack default`);
-console.log("=".repeat(70));
+console.log('='.repeat(70));
 
-probeDepth("getByTag, anidamiento por OBJETOS", buildDeepObject, (d) => getByTag(d, "tag"));
-probeDepth("getByTag, anidamiento por ARRAYS", buildDeepArray, (d) => getByTag(d, "tag"));
-probeDepth("getJSONShape, anidamiento por OBJETOS", buildDeepObject, (d) => getJSONShape(d));
+probeDepth('getByTag, anidamiento por OBJETOS', buildDeepObject, (d) => getByTag(d, 'tag'));
+probeDepth('getByTag, anidamiento por ARRAYS', buildDeepArray, (d) => getByTag(d, 'tag'));
+probeDepth('getJSONShape, anidamiento por OBJETOS', buildDeepObject, (d) => getJSONShape(d));
 
-console.log("\n## H1 — profundidad exacta de quiebre (binaria)");
-console.log(`  getByTag (objetos): ${findExactBreakDepth(buildDeepObject, (d) => getByTag(d, "tag"))}`);
-console.log(`  getJSONShape (obj): ${findExactBreakDepth(buildDeepObject, (d) => getJSONShape(d))}`);
+console.log('\n## H1 — profundidad exacta de quiebre (binaria)');
+console.log(
+  `  getByTag (objetos): ${findExactBreakDepth(buildDeepObject, (d) => getByTag(d, 'tag'))}`,
+);
+console.log(
+  `  getJSONShape (obj): ${findExactBreakDepth(buildDeepObject, (d) => getJSONShape(d))}`,
+);
 
-scaling("getJSONShape, array de N objetos uniformes (dedup colapsa a 1)", buildWideUniform, (d) => getJSONShape(d));
-scaling("getJSONShape, array de N objetos ÚNICOS (dedup no colapsa)", buildWideUnique, (d) => getJSONShape(d));
-scaling("getShape via getJSONShape, objeto plano de N keys", buildFlatObject, (d) => getJSONShape(d));
-scaling("getByTag, array de N objetos uniformes", buildWideUniform, (d) => getByTag(d, "id"));
+scaling('getJSONShape, array de N objetos uniformes (dedup colapsa a 1)', buildWideUniform, (d) =>
+  getJSONShape(d),
+);
+scaling('getJSONShape, array de N objetos ÚNICOS (dedup no colapsa)', buildWideUnique, (d) =>
+  getJSONShape(d),
+);
+scaling('getShape via getJSONShape, objeto plano de N keys', buildFlatObject, (d) =>
+  getJSONShape(d),
+);
+scaling('getByTag, array de N objetos uniformes', buildWideUniform, (d) => getByTag(d, 'id'));
 
-console.log("\n" + "=".repeat(70));
-console.log("FIN");
+console.log('\n' + '='.repeat(70));
+console.log('FIN');

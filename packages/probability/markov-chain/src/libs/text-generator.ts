@@ -1,5 +1,5 @@
-import { TransitionMatrix } from "./transition-matrix";
-import { getRandomElementArray, getRandomElementArrayByConditionalProb } from "./random";
+import { TransitionMatrix } from './transition-matrix';
+import { getRandomElementArray, getRandomElementArrayByConditionalProb } from './random';
 
 interface ProbabilityWord {
   word: string;
@@ -58,7 +58,7 @@ export class MarkovTextGenerator {
     const availableWords = Object.keys(this.probabilityMatrix);
 
     if (length === 0 || availableWords.length === 0) {
-      return "";
+      return '';
     }
 
     let currentWord = getRandomElementArray(availableWords);
@@ -79,7 +79,7 @@ export class MarkovTextGenerator {
       words.push(currentWord);
     }
 
-    return words.join(" ");
+    return words.join(' ');
   }
 
   /**

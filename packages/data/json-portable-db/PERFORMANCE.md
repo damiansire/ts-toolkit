@@ -6,7 +6,7 @@ This document summarizes why **json-portable-db** is built as a **memory-first**
 
 In memory, the **`Map.get(key)`** operation is, in practice, amortized **O(1)**: the engine jumps directly to the appropriate bucket without traversing the collection.
 
-An **`Array.find`** (or any linear scan) is **O(n)**: for each query, up to *n* elements must be compared. In the target range of this library (thousands or tens of thousands of records), this cost is noticeable in the **hot path** of a local application that performs many reads by id:
+An **`Array.find`** (or any linear scan) is **O(n)**: for each query, up to _n_ elements must be compared. In the target range of this library (thousands or tens of thousands of records), this cost is noticeable in the **hot path** of a local application that performs many reads by id:
 
 - With **~10,000** rows, a single `.find` can cost in the range of **tens or hundreds of microseconds** depending on the predicate and the shape of the object; many consecutive reads multiply this cost.
 - With **`Map`**, the cost per read by key remains **nearly constant** and predictable.
@@ -62,10 +62,10 @@ In this case, the critical engine is already **V8** (C++ runtime with optimized 
 > [!IMPORTANT]
 > The metrics provided in this section consider the **number of elements** (record count) as the only variable. We are currently avoiding considerations regarding the size of individual records or the number of fields per record.
 
-| Range | Recommended Behavior |
-|-------|----------------------|
-| **≤ 10,000** records | **Comfortable** zone for startup (`connect`), `Map` reads, and periodic `flush` with debounce. |
-| **10k – 50k** | Still viable on many machines; the library emits a **warning** (`console.warn`) to monitor load and serialization times. |
+| Range                              | Recommended Behavior                                                                                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **≤ 10,000** records               | **Comfortable** zone for startup (`connect`), `Map` reads, and periodic `flush` with debounce.                                                                                                                                  |
+| **10k – 50k**                      | Still viable on many machines; the library emits a **warning** (`console.warn`) to monitor load and serialization times.                                                                                                        |
 | **> ~50,000** (e.g., ~113 MB JSON) | High risk of **memory pressure** and **`JSON.stringify` / parse time**; a warning is emitted recommending **SQLite** (or another engine with indexes, partial queries, and transactions without loading the whole tree in RAM). |
 
 **SQLite** (via `better-sqlite3`, `sql.js`, etc.) is beneficial when you need:

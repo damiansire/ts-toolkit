@@ -41,15 +41,15 @@ console.log(generatedText);
 ```javascript
 const { TransitionMatrix } = require('text-markov-chain');
 
-const text = "hello world hello friend world hello";
+const text = 'hello world hello friend world hello';
 const matrix = new TransitionMatrix(text);
 
 // Get how many times "hello" transitions to "world"
-const occurrences = matrix.getOcurrences("hello", "world");
+const occurrences = matrix.getOcurrences('hello', 'world');
 console.log(occurrences); // 1
 
 // Get total transitions from "hello"
-const total = matrix.getAmountInState("hello");
+const total = matrix.getAmountInState('hello');
 console.log(total); // 2
 
 // View the entire matrix
@@ -76,7 +76,7 @@ generateFromFile();
 ```javascript
 import { MarkovTextGenerator, TransitionMatrix } from 'text-markov-chain';
 
-const generator = new MarkovTextGenerator("your text here");
+const generator = new MarkovTextGenerator('your text here');
 const text = generator.generate(15);
 ```
 
@@ -87,20 +87,26 @@ const text = generator.generate(15);
 Creates a text generator based on Markov chain probabilities.
 
 #### Constructor
+
 ```javascript
 new MarkovTextGenerator(text: string)
 ```
+
 - **text**: Source text to build the Markov model from
 
 #### Methods
 
 ##### `generate(length?: number): string`
+
 Generates random text based on the trained model.
+
 - **length**: Number of words to generate (default: 10)
 - **Returns**: Generated text string
 
 ##### `getProbabilityMatrix(): Record<string, ProbabilityWord[]>`
+
 Returns the probability matrix for inspection.
+
 - **Returns**: Object mapping words to their possible next words with probabilities
 
 ---
@@ -110,30 +116,39 @@ Returns the probability matrix for inspection.
 Builds and manages a transition matrix from text.
 
 #### Constructor
+
 ```javascript
 new TransitionMatrix(text: string)
 ```
+
 - **text**: Source text to analyze
 
 #### Methods
 
 ##### `addElement(from: string, to: string): void`
+
 Manually add a transition to the matrix.
+
 - **from**: Starting word
 - **to**: Next word
 
 ##### `getOcurrences(from: string, to: string): number`
+
 Get the number of times a specific transition occurs.
+
 - **from**: Starting word
 - **to**: Next word
 - **Returns**: Number of occurrences
 
 ##### `getAmountInState(fromState: string): number`
+
 Get the total number of transitions from a given word.
+
 - **fromState**: The word to check
 - **Returns**: Total number of transitions
 
 ##### `showMatrix(): void`
+
 Logs the entire transition matrix to console.
 
 ---
@@ -141,15 +156,19 @@ Logs the entire transition matrix to console.
 ### Utility Functions
 
 #### `cleanText(text: string): string`
+
 Cleans text by normalizing whitespace and removing extra line breaks.
 
 #### `readTxt(filePath: string): Promise<string>`
+
 Reads text from a file asynchronously.
 
 #### `getRandomElementArray<T>(arr: T[]): T`
+
 Selects a random element from an array with uniform probability.
 
 #### `getRandomElementArrayByConditionalProb<T>(probabilityArr: T[]): T`
+
 Selects a random element based on conditional probability distribution.
 
 ## Examples
@@ -162,7 +181,7 @@ const { MarkovTextGenerator, readTxt } = require('text-markov-chain');
 async function generateLyrics() {
   const lyrics = await readTxt('./song-lyrics.txt');
   const generator = new MarkovTextGenerator(lyrics);
-  
+
   // Generate 4 lines of ~8 words each
   for (let i = 0; i < 4; i++) {
     console.log(generator.generate(8));
@@ -177,7 +196,7 @@ generateLyrics();
 ```javascript
 const { TransitionMatrix } = require('text-markov-chain');
 
-const text = "I love programming. Programming is fun. Fun is what I love.";
+const text = 'I love programming. Programming is fun. Fun is what I love.';
 const matrix = new TransitionMatrix(text);
 
 // See what words commonly follow "is"

@@ -19,7 +19,7 @@ npm install counterweight-stack
 ## Usage
 
 ```typescript
-import { CounterweightStack, CounterweightRule } from "counterweight-stack";
+import { CounterweightStack, CounterweightRule } from 'counterweight-stack';
 
 // 1. Define the type of elements your stack will hold
 interface Token {
@@ -28,12 +28,12 @@ interface Token {
 }
 
 // 2. Define the specific elements
-const beginToken: Token = { type: "KEYWORD", value: "begin" };
-const endToken: Token = { type: "KEYWORD", value: "end" };
-const endDotToken: Token = { type: "KEYWORD", value: "end." };
-const ifToken: Token = { type: "KEYWORD", value: "if" };
-const thenToken: Token = { type: "KEYWORD", value: "then" };
-const someOtherToken: Token = { type: "IDENTIFIER", value: "myVar" };
+const beginToken: Token = { type: 'KEYWORD', value: 'begin' };
+const endToken: Token = { type: 'KEYWORD', value: 'end' };
+const endDotToken: Token = { type: 'KEYWORD', value: 'end.' };
+const ifToken: Token = { type: 'KEYWORD', value: 'if' };
+const thenToken: Token = { type: 'KEYWORD', value: 'then' };
+const someOtherToken: Token = { type: 'IDENTIFIER', value: 'myVar' };
 
 // 3. Define the counterweight rules
 const myRules: CounterweightRule<Token>[] = [

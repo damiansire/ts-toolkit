@@ -23,12 +23,12 @@ to run over untrusted input without risking catastrophic regex backtracking
 (ReDoS).
 
 ```ts
-import { isTag } from "html-code-parser";
+import { isTag } from 'html-code-parser';
 
-isTag("<div>"); // true
+isTag('<div>'); // true
 isTag('<img src="a.png" />'); // true
-isTag("<button (click)=\"go()\">"); // true (Angular-style event binding)
-isTag("hello"); // false
+isTag('<button (click)="go()">'); // true (Angular-style event binding)
+isTag('hello'); // false
 ```
 
 ### `splitHtmlIntoElements(htmlString: string): string[]`
@@ -39,9 +39,9 @@ markup. For input where `<`/`>` appear inside attribute values, comments or
 CDATA, the split is not guaranteed to be correct — use a real tokenizer for that.
 
 ```ts
-import { splitHtmlIntoElements } from "html-code-parser";
+import { splitHtmlIntoElements } from 'html-code-parser';
 
-splitHtmlIntoElements("<div><p>Hi</p></div>");
+splitHtmlIntoElements('<div><p>Hi</p></div>');
 // ["<div>", "<p>", "Hi", "</p>", "</div>"]
 ```
 

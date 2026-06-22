@@ -1,14 +1,14 @@
-import { CustomSplitOptions, IterationData } from "../../types";
-import { fromRuleToSet } from "../from-rules-to-set/from-rules-to-set";
+import { CustomSplitOptions, IterationData } from '../../types';
+import { fromRuleToSet } from '../from-rules-to-set/from-rules-to-set';
 
 export const getNextWord = (
   rawData: string,
   options: CustomSplitOptions,
-  currentIndex: number
+  currentIndex: number,
 ): IterationData => {
   const { breakCharacters = [], ignoreCharacters = [], customRules = [] } = options;
 
-  let currentWord = "";
+  let currentWord = '';
 
   const rulesSet = fromRuleToSet(customRules);
 
@@ -18,7 +18,7 @@ export const getNextWord = (
 
   // Reached the end while skipping ignore-characters: nothing left to emit.
   if (currentIndex >= rawData.length) {
-    return { word: "", endWordIndex: null };
+    return { word: '', endWordIndex: null };
   }
 
   if (breakCharacters.includes(rawData[currentIndex]!)) {

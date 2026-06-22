@@ -8,23 +8,23 @@
  * R6 — Object.assign with heterogeneous shapes deoptimizes V8.
  * R7 — Non-atomicity of rename on Windows.
  */
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { JsonPortableDB } from "./index.js";
-import { Storage } from "./Storage.js";
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { JsonPortableDB } from './index.js';
+import { Storage } from './Storage.js';
 
 async function tempDbPath(): Promise<string> {
   const dir = join(tmpdir(), `jpdb-audit-${process.pid}-${Math.random().toString(16).slice(2)}`);
   await mkdir(dir, { recursive: true });
-  return join(dir, "db.json");
+  return join(dir, 'db.json');
 }
 
 // ---------------------------------------------------------------------------
 // R1 — Debounce vulnerability: data loss without explicit disconnect/flush
 // ---------------------------------------------------------------------------
-describe("R1 — Data loss on unclean shutdown", () => {
+describe('R1 — Data loss on unclean shutdown', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -34,69 +34,69 @@ describe("R1 — Data loss on unclean shutdown", () => {
     }
   });
 
-  it("pending mutations are lost when disconnect() is never called", async () => {
+  it('pending mutations are lost when disconnect() is never called', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     // Write initial known state to disk so we can compare later.
-    await writeFile(path, JSON.stringify({ items: [{ id: 1, v: "original" }] }) + "\n", "utf8");
+    await writeFile(path, JSON.stringify({ items: [{ id: 1, v: 'original' }] }) + '\n', 'utf8');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-    const col = db.collection<{ id: number; v: string }>("items");
+    const col = db.collection<{ id: number; v: string }>('items');
 
     // Mutate in RAM — the debounce timer is far in the future (10 s).
-    await col.upsert(1, { v: "mutated-in-ram" });
-    col.insert({ id: 2, v: "only-in-ram" });
+    await col.upsert(1, { v: 'mutated-in-ram' });
+    col.insert({ id: 2, v: 'only-in-ram' });
 
     // Verify the in-memory state has the mutation.
-    expect(col.get(1)?.v).toBe("mutated-in-ram");
-    expect(col.get(2)?.v).toBe("only-in-ram");
+    expect(col.get(1)?.v).toBe('mutated-in-ram');
+    expect(col.get(2)?.v).toBe('only-in-ram');
 
     // Simulate an unclean exit: just drop the reference, never call disconnect/flush.
     // Read the file on disk — it should still have the ORIGINAL data.
-    const raw = await readFile(path, "utf8");
+    const raw = await readFile(path, 'utf8');
     const disk = JSON.parse(raw) as { items: Array<{ id: number; v: string }> };
 
     expect(disk.items).toHaveLength(1);
-    expect(disk.items[0]?.v).toBe("original");
+    expect(disk.items[0]?.v).toBe('original');
     // The second record only existed in RAM — it was lost.
   });
 
-  it("data IS persisted when disconnect() is called explicitly", async () => {
+  it('data IS persisted when disconnect() is called explicitly', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-    const col = db.collection<{ id: number; v: string }>("items");
-    col.insert({ id: 1, v: "will-persist" });
+    const col = db.collection<{ id: number; v: string }>('items');
+    col.insert({ id: 1, v: 'will-persist' });
 
     await db.disconnect();
 
-    const raw = await readFile(path, "utf8");
+    const raw = await readFile(path, 'utf8');
     const disk = JSON.parse(raw) as { items: Array<{ id: number; v: string }> };
     expect(disk.items).toHaveLength(1);
-    expect(disk.items[0]?.v).toBe("will-persist");
+    expect(disk.items[0]?.v).toBe('will-persist');
   });
 
-  it("can install signal handlers via trapSignals() to prevent data loss on SIGTERM", async () => {
+  it('can install signal handlers via trapSignals() to prevent data loss on SIGTERM', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     // We count the number of SIGTERM listeners before and after instantiation.
-    const beforeCount = process.listenerCount("SIGTERM");
+    const beforeCount = process.listenerCount('SIGTERM');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
 
     // The method should exist.
-    expect(typeof (db as any).trapSignals).toBe("function");
+    expect(typeof (db as any).trapSignals).toBe('function');
 
     // Call the method.
     (db as any).trapSignals();
 
-    const afterCount = process.listenerCount("SIGTERM");
+    const afterCount = process.listenerCount('SIGTERM');
 
     // We expect the library to have bound 'SIGTERM' to a graceful exit.
     expect(afterCount).toBeGreaterThan(beforeCount);
@@ -108,7 +108,7 @@ describe("R1 — Data loss on unclean shutdown", () => {
 // ---------------------------------------------------------------------------
 // P3 — connect() must not silently drop rows without a numeric id
 // ---------------------------------------------------------------------------
-describe("P3 — rows without numeric id are surfaced as an observable error", () => {
+describe('P3 — rows without numeric id are surfaced as an observable error', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -118,36 +118,32 @@ describe("P3 — rows without numeric id are surfaced as an observable error", (
     }
   });
 
-  it("emits an `error` event reporting how many rows were dropped on connect", async () => {
+  it('emits an `error` event reporting how many rows were dropped on connect', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     // File produced by another version/producer: string ids and a missing id.
     await writeFile(
       path,
       JSON.stringify({
-        items: [
-          { id: 1, v: "ok" },
-          { id: "abc", v: "string-id" },
-          { v: "no-id" },
-        ],
-      }) + "\n",
-      "utf8",
+        items: [{ id: 1, v: 'ok' }, { id: 'abc', v: 'string-id' }, { v: 'no-id' }],
+      }) + '\n',
+      'utf8',
     );
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     const errors: Error[] = [];
-    db.on("error", (e: Error) => errors.push(e));
+    db.on('error', (e: Error) => errors.push(e));
 
     await db.connect();
 
     // The drop is no longer silent.
     expect(errors).toHaveLength(1);
-    expect(errors[0]?.message).toContain("2");
+    expect(errors[0]?.message).toContain('2');
 
-    const col = db.collection<{ id: number; v: string }>("items");
+    const col = db.collection<{ id: number; v: string }>('items');
     expect(col.size).toBe(1);
-    expect(col.get(1)?.v).toBe("ok");
+    expect(col.get(1)?.v).toBe('ok');
 
     await db.disconnect();
   });
@@ -156,7 +152,7 @@ describe("P3 — rows without numeric id are surfaced as an observable error", (
 // ---------------------------------------------------------------------------
 // R2 — Race condition: two flush() calls can run in parallel
 // ---------------------------------------------------------------------------
-describe("R2 — Concurrent flush race condition", () => {
+describe('R2 — Concurrent flush race condition', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -166,9 +162,9 @@ describe("R2 — Concurrent flush race condition", () => {
     }
   });
 
-  it("two explicit flush() calls run concurrently — second crashes on shared .tmp file", async () => {
+  it('two explicit flush() calls run concurrently — second crashes on shared .tmp file', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
@@ -182,7 +178,7 @@ describe("R2 — Concurrent flush race condition", () => {
       await originalSave(payload);
     };
 
-    const col = db.collection<{ id: number; v: number }>("data");
+    const col = db.collection<{ id: number; v: number }>('data');
     col.insert({ id: 1, v: 100 });
 
     // Fire two flush() calls without awaiting the first — this is the race.
@@ -196,15 +192,15 @@ describe("R2 — Concurrent flush race condition", () => {
     // EXPECTED FIX: With a mutex `flushing`, the second flush should
     // either wait or return cleanly without attempting a concurrent rename
     // that fails with ENOENT. None should be rejected.
-    const rejections = results.filter((r) => r.status === "rejected");
+    const rejections = results.filter((r) => r.status === 'rejected');
     expect(rejections.length).toBe(0);
 
     await db.disconnect();
   });
 
-  it("debounce timer cans trigger flush while a manual flush is in-flight", async () => {
+  it('debounce timer cans trigger flush while a manual flush is in-flight', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 20 });
     await db.connect();
@@ -222,7 +218,7 @@ describe("R2 — Concurrent flush race condition", () => {
       await originalSave(payload);
     };
 
-    const col = db.collection<{ id: number; v: number }>("data");
+    const col = db.collection<{ id: number; v: number }>('data');
     col.insert({ id: 1, v: 1 });
 
     // Start a manual flush (takes ~60ms due to monkey-patched save).
@@ -249,7 +245,7 @@ describe("R2 — Concurrent flush race condition", () => {
 // ---------------------------------------------------------------------------
 // R4 — No delete() operation
 // ---------------------------------------------------------------------------
-describe("R4 — Missing delete operation", () => {
+describe('R4 — Missing delete operation', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -259,30 +255,30 @@ describe("R4 — Missing delete operation", () => {
     }
   });
 
-  it("Collection has a delete method that removes records and reduces size", async () => {
+  it('Collection has a delete method that removes records and reduces size', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-    const col = db.collection<{ id: number; v: string }>("items");
+    const col = db.collection<{ id: number; v: string }>('items');
 
-    col.insert({ id: 1, v: "a" });
-    col.insert({ id: 2, v: "b" });
-    col.insert({ id: 3, v: "c" });
+    col.insert({ id: 1, v: 'a' });
+    col.insert({ id: 2, v: 'b' });
+    col.insert({ id: 3, v: 'c' });
 
     expect(col.size).toBe(3);
 
     // Verify that delete exists and works.
-    expect(typeof (col as any).delete).toBe("function");
+    expect(typeof (col as any).delete).toBe('function');
 
     const deleted = (col as any).delete(2);
     expect(deleted).toBe(true);
 
     expect(col.size).toBe(2);
     expect(col.get(2)).toBeUndefined();
-    expect(col.get(1)?.v).toBe("a");
-    expect(col.get(3)?.v).toBe("c");
+    expect(col.get(1)?.v).toBe('a');
+    expect(col.get(3)?.v).toBe('c');
 
     // Deleting non-existent returns false.
     const deletedFalse = (col as any).delete(99);
@@ -291,13 +287,13 @@ describe("R4 — Missing delete operation", () => {
     await db.disconnect();
   });
 
-  it("memory grows monotonically with inserts — no shrinking possible", async () => {
+  it('memory grows monotonically with inserts — no shrinking possible', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-    const col = db.collection<{ id: number; data: string }>("logs");
+    const col = db.collection<{ id: number; data: string }>('logs');
 
     const sizes: number[] = [];
 
@@ -321,7 +317,7 @@ describe("R4 — Missing delete operation", () => {
 // ---------------------------------------------------------------------------
 // R5 — Serialize sort overhead on every flush
 // ---------------------------------------------------------------------------
-describe("R5 — serialize() performs O(n log n) sort on every flush", () => {
+describe('R5 — serialize() performs O(n log n) sort on every flush', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -331,24 +327,24 @@ describe("R5 — serialize() performs O(n log n) sort on every flush", () => {
     }
   });
 
-  it("flushed JSON is always sorted by id, even if inserted out of order", async () => {
+  it('flushed JSON is always sorted by id, even if inserted out of order', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-    const col = db.collection<{ id: number; v: string }>("items");
+    const col = db.collection<{ id: number; v: string }>('items');
 
     // Insert in reverse order.
-    col.insert({ id: 5, v: "e" });
-    col.insert({ id: 1, v: "a" });
-    col.insert({ id: 3, v: "c" });
-    col.insert({ id: 2, v: "b" });
-    col.insert({ id: 4, v: "d" });
+    col.insert({ id: 5, v: 'e' });
+    col.insert({ id: 1, v: 'a' });
+    col.insert({ id: 3, v: 'c' });
+    col.insert({ id: 2, v: 'b' });
+    col.insert({ id: 4, v: 'd' });
 
     await db.flush();
 
-    const raw = await readFile(path, "utf8");
+    const raw = await readFile(path, 'utf8');
     const disk = JSON.parse(raw) as { items: Array<{ id: number }> };
     const ids = disk.items.map((r) => r.id);
 
@@ -359,20 +355,20 @@ describe("R5 — serialize() performs O(n log n) sort on every flush", () => {
     await db.disconnect();
   });
 
-  it("allows disabling sort via sortOnSerialize to avoid O(n log n) cost", async () => {
+  it('allows disabling sort via sortOnSerialize to avoid O(n log n) cost', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     // Pass sortOnSerialize: false (default is true)
     const db = new JsonPortableDB({ path, debounceMs: 10_000, sortOnSerialize: false } as any);
     await db.connect();
-    const col = db.collection<{ id: number; v: number }>("data");
+    const col = db.collection<{ id: number; v: number }>('data');
 
     // Insert in reverse order.
     col.insert({ id: 2, v: 2 });
     col.insert({ id: 1, v: 1 });
 
-    const sortSpy = vi.spyOn(Array.prototype, "sort");
+    const sortSpy = vi.spyOn(Array.prototype, 'sort');
 
     await db.flush();
 
@@ -380,7 +376,7 @@ describe("R5 — serialize() performs O(n log n) sort on every flush", () => {
     expect(sortSpy).not.toHaveBeenCalled();
 
     // The data should be saved in insertion order, not sorted.
-    const raw = await readFile(path, "utf8");
+    const raw = await readFile(path, 'utf8');
     const disk = JSON.parse(raw) as { data: Array<{ id: number }> };
     const ids = disk.data.map((r) => r.id);
     expect(ids).toEqual([2, 1]);
@@ -393,7 +389,7 @@ describe("R5 — serialize() performs O(n log n) sort on every flush", () => {
 // ---------------------------------------------------------------------------
 // Additional: Mutations during an in-flight flush are silently included or lost
 // ---------------------------------------------------------------------------
-describe("Additional — Mutations during in-flight async flush", () => {
+describe('Additional — Mutations during in-flight async flush', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -403,9 +399,9 @@ describe("Additional — Mutations during in-flight async flush", () => {
     }
   });
 
-  it("mutations that occur DURING an async save are re-flushed via dirty loop", async () => {
+  it('mutations that occur DURING an async save are re-flushed via dirty loop', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
@@ -420,14 +416,14 @@ describe("Additional — Mutations during in-flight async flush", () => {
         // During the FIRST save, simulate a mutation happening.
         // This works because we're inside an async operation,
         // and the mutation below runs synchronously before the await resolves.
-        const col = db.collection<{ id: number; v: string }>("items");
-        col.insert({ id: 2, v: "inserted-during-flush" });
+        const col = db.collection<{ id: number; v: string }>('items');
+        col.insert({ id: 2, v: 'inserted-during-flush' });
       }
       await originalSave(payload);
     };
 
-    const col = db.collection<{ id: number; v: string }>("items");
-    col.insert({ id: 1, v: "initial" });
+    const col = db.collection<{ id: number; v: string }>('items');
+    col.insert({ id: 1, v: 'initial' });
 
     await db.flush();
 
@@ -435,22 +431,22 @@ describe("Additional — Mutations during in-flight async flush", () => {
     expect(saveCallCount).toBe(2);
 
     // Final state on disk should include both records.
-    const raw = await readFile(path, "utf8");
+    const raw = await readFile(path, 'utf8');
     const disk = JSON.parse(raw) as { items: Array<{ id: number; v: string }> };
     expect(disk.items).toHaveLength(2);
-    expect(disk.items.find((r) => r.id === 2)?.v).toBe("inserted-during-flush");
+    expect(disk.items.find((r) => r.id === 2)?.v).toBe('inserted-during-flush');
 
     await db.disconnect();
   });
 
-  it("flush while disconnected is a no-op — changes are silently dropped", async () => {
+  it('flush while disconnected is a no-op — changes are silently dropped', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-    const col = db.collection<{ id: number; v: string }>("items");
-    col.insert({ id: 1, v: "before-disconnect" });
+    const col = db.collection<{ id: number; v: string }>('items');
+    col.insert({ id: 1, v: 'before-disconnect' });
 
     // Disconnect (which flushes pending changes).
     await db.disconnect();
@@ -460,7 +456,7 @@ describe("Additional — Mutations during in-flight async flush", () => {
     // that flush() has no effect post-disconnect.
     await db.flush(); // no-op, no error
 
-    const raw = await readFile(path, "utf8");
+    const raw = await readFile(path, 'utf8');
     const disk = JSON.parse(raw) as { items: Array<{ id: number; v: string }> };
     expect(disk.items).toHaveLength(1);
   });
@@ -469,7 +465,7 @@ describe("Additional — Mutations during in-flight async flush", () => {
 // ---------------------------------------------------------------------------
 // Additional: Storage.save lacks fsync (R3) — observable behavior test
 // ---------------------------------------------------------------------------
-describe("R3 — No fsync before rename (documentation test)", () => {
+describe('R3 — No fsync before rename (documentation test)', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -479,20 +475,20 @@ describe("R3 — No fsync before rename (documentation test)", () => {
     }
   });
 
-  it("save() calls datasync on a file handle before renaming to ensure durability", async () => {
+  it('save() calls datasync on a file handle before renaming to ensure durability', async () => {
     // We cannot spy on ESM native module exports, so we verify the code
     // by reading the Storage source code and confirming datasync usage.
     const storageSource = Storage.prototype.save.toString();
 
     // The save method SHOULD contain datasync calls on a file handle
     // to guarantee flushing internal OS buffers to disk before rename.
-    expect(storageSource).toContain("datasync()");
+    expect(storageSource).toContain('datasync()');
   });
 
-  it("save() writes to .tmp and renames — .tmp is consumed atomically", async () => {
+  it('save() writes to .tmp and renames — .tmp is consumed atomically', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
-    const { access } = await import("node:fs/promises");
+    cleanup = join(path, '..');
+    const { access } = await import('node:fs/promises');
 
     const storage = new Storage(path, false);
     await storage.save({ test: [{ id: 1 }] });
@@ -502,7 +498,7 @@ describe("R3 — No fsync before rename (documentation test)", () => {
     await expect(access(tmpPath)).rejects.toThrow();
 
     // The final file should have the correct content.
-    const raw = await readFile(path, "utf8");
+    const raw = await readFile(path, 'utf8');
     const parsed = JSON.parse(raw) as { test: Array<{ id: number }> };
     expect(parsed.test).toHaveLength(1);
     expect(parsed.test[0]?.id).toBe(1);
@@ -512,7 +508,7 @@ describe("R3 — No fsync before rename (documentation test)", () => {
 // ---------------------------------------------------------------------------
 // R6 — Object.assign with heterogeneous shapes deoptimizes V8
 // ---------------------------------------------------------------------------
-describe("R6 — Object.assign with heterogeneous shapes", () => {
+describe('R6 — Object.assign with heterogeneous shapes', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -522,16 +518,16 @@ describe("R6 — Object.assign with heterogeneous shapes", () => {
     }
   });
 
-  it("upsert allows writing totally new shapes, leading to V8 dictionary mode", async () => {
+  it('upsert allows writing totally new shapes, leading to V8 dictionary mode', async () => {
     const path = await tempDbPath();
-    cleanup = join(path, "..");
+    cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
     // Use an open type to simulate dynamic patches.
-    const col = db.collection<{ id: number; [key: string]: any }>("items");
+    const col = db.collection<{ id: number; [key: string]: any }>('items');
 
-    col.insert({ id: 1, type: "base" });
+    col.insert({ id: 1, type: 'base' });
 
     // Patch with an entirely new key mapping.
     // In V8, `Object.assign` mutates the shape in-place. Because "newField"
@@ -553,7 +549,7 @@ describe("R6 — Object.assign with heterogeneous shapes", () => {
 // ---------------------------------------------------------------------------
 // R7 — Non-atomicity of rename on Windows
 // ---------------------------------------------------------------------------
-describe("R7 — Non-atomicity of rename on Windows", () => {
+describe('R7 — Non-atomicity of rename on Windows', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -563,7 +559,7 @@ describe("R7 — Non-atomicity of rename on Windows", () => {
     }
   });
 
-  it("uses node:fs/promises exact rename without platform-specific atomic workarounds", async () => {
+  it('uses node:fs/promises exact rename without platform-specific atomic workarounds', async () => {
     const storageSource = Storage.prototype.save.toString();
 
     // Node.js's "rename" maps to MoveFileExW(..., MOVEFILE_REPLACE_EXISTING) on Windows.
@@ -572,10 +568,10 @@ describe("R7 — Non-atomicity of rename on Windows", () => {
     //
     // This test verifies the library DOES NOT attempt a transactional NTFS API or
     // Windows file-handling workaround (it relies strictly on the default fs.rename).
-    expect(storageSource).toContain("rename");
+    expect(storageSource).toContain('rename');
 
     // We document that there is no Windows specific `rename` workaround.
-    expect(storageSource).not.toContain("MoveFileTransacted");
-    expect(storageSource).not.toContain("CopyFile"); // Used for backups, not atomic replace.
+    expect(storageSource).not.toContain('MoveFileTransacted');
+    expect(storageSource).not.toContain('CopyFile'); // Used for backups, not atomic replace.
   });
 });

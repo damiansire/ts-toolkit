@@ -1,11 +1,11 @@
-import { EventEmitter } from "node:events";
-import { Collection } from "./Collection.js";
-import { Storage } from "./Storage.js";
-import type { JsonPortableDBOptions, PersistenceHost, SavedPayload, WithId } from "./types.js";
+import { EventEmitter } from 'node:events';
+import { Collection } from './Collection.js';
+import { Storage } from './Storage.js';
+import type { JsonPortableDBOptions, PersistenceHost, SavedPayload, WithId } from './types.js';
 
-export type { JsonPortableDBOptions, SavedPayload, WithId } from "./types.js";
-export { Collection } from "./Collection.js";
-export { Storage } from "./Storage.js";
+export type { JsonPortableDBOptions, SavedPayload, WithId } from './types.js';
+export { Collection } from './Collection.js';
+export { Storage } from './Storage.js';
 
 const COMFORT_ZONE_RECORDS = 10_000;
 const HARD_LIMIT_RECORDS = 50_000;
@@ -45,8 +45,8 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
       return;
     }
     this.signalTrapped = true;
-    process.on("SIGTERM", this.boundDisconnect);
-    process.on("SIGINT", this.boundDisconnect);
+    process.on('SIGTERM', this.boundDisconnect);
+    process.on('SIGINT', this.boundDisconnect);
   }
 
   private disconnectSync(): void {
@@ -54,7 +54,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   }
 
   notifyError(error: Error): void {
-    this.emit("error", error);
+    this.emit('error', error);
   }
 
   markDirty(): void {
@@ -95,10 +95,10 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
         try {
           await this.storage.save(payload);
           const saved: SavedPayload = { path: this.options.path };
-          this.emit("saved", saved);
+          this.emit('saved', saved);
         } catch (err) {
           this.dirty = true;
-          this.emit("error", err);
+          this.emit('error', err);
           throw err;
         }
       }
@@ -119,7 +119,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
     try {
       disk = await this.storage.load();
     } catch (err) {
-      this.emit("error", err);
+      this.emit('error', err);
       throw err;
     }
 
@@ -132,13 +132,13 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
     for (const [name, rows] of Object.entries(disk)) {
       const byId = new Map<number, unknown>();
       for (const row of rows) {
-        if (row === null || typeof row !== "object" || Array.isArray(row)) {
+        if (row === null || typeof row !== 'object' || Array.isArray(row)) {
           droppedRecords++;
           continue;
         }
         const rec = row as Record<string, unknown>;
-        const id = rec["id"];
-        if (typeof id !== "number" || !Number.isFinite(id)) {
+        const id = rec['id'];
+        if (typeof id !== 'number' || !Number.isFinite(id)) {
           droppedRecords++;
           continue;
         }
@@ -153,10 +153,10 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
       // is lost on disk. Surface it as an observable `error` event (instead of a
       // silent drop) so the consumer can react before persisting overwrites them.
       this.emit(
-        "error",
+        'error',
         new Error(
           `json-portable-db: se descartaron ${droppedRecords} fila(s) sin id numérico finito al conectar; ` +
-            "el próximo flush las eliminará del disco. Asegure que cada fila tenga un `id` numérico.",
+            'el próximo flush las eliminará del disco. Asegure que cada fila tenga un `id` numérico.',
         ),
       );
     }
@@ -174,12 +174,12 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
     if (total > HARD_LIMIT_RECORDS) {
       this.warn(
         `[json-portable-db] ${total} registros superan el límite duro (~${HARD_LIMIT_RECORDS}). ` +
-          "Riesgo alto de uso de memoria y tiempos de serialización; se recomienda migrar a SQLite (o similar).",
+          'Riesgo alto de uso de memoria y tiempos de serialización; se recomienda migrar a SQLite (o similar).',
       );
     } else if (total > COMFORT_ZONE_RECORDS) {
       this.warn(
         `[json-portable-db] ${total} registros superan la zona cómoda (≤ ${COMFORT_ZONE_RECORDS}). ` +
-          "Revise latencias de `connect`/`flush` y el tamaño del archivo en disco.",
+          'Revise latencias de `connect`/`flush` y el tamaño del archivo en disco.',
       );
     }
   }
@@ -189,7 +189,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
    */
   collection<T extends WithId>(name: string): Collection<T> {
     if (!this.connected) {
-      throw new Error("json-portable-db: invoque connect() antes de collection()");
+      throw new Error('json-portable-db: invoque connect() antes de collection()');
     }
     let byId = this.maps.get(name);
     if (byId === undefined) {
@@ -242,8 +242,8 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
     }
     this.connected = false;
     if (this.signalTrapped) {
-      process.off("SIGTERM", this.boundDisconnect);
-      process.off("SIGINT", this.boundDisconnect);
+      process.off('SIGTERM', this.boundDisconnect);
+      process.off('SIGINT', this.boundDisconnect);
       this.signalTrapped = false;
     }
   }

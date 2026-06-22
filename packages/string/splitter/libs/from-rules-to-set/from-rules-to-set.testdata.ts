@@ -1,3 +1,3 @@
-import { Rule } from "../../types";
+import { Rule } from '../../types';
 
 export const TestCases: Rule[] = [];

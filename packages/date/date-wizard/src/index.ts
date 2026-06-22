@@ -2,13 +2,11 @@ class DateWizard {
   private timestamp: number;
 
   constructor(dateString: string) {
-    if (typeof dateString !== "string" || !/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
-      throw new Error(
-        `Invalid date string: "${dateString}". Expected format "dd-mm-yyyy".`
-      );
+    if (typeof dateString !== 'string' || !/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
+      throw new Error(`Invalid date string: "${dateString}". Expected format "dd-mm-yyyy".`);
     }
 
-    const parts = dateString.split("-").map(Number);
+    const parts = dateString.split('-').map(Number);
     const day = parts[0]!;
     const month = parts[1]!;
     const year = parts[2]!;
@@ -22,9 +20,7 @@ class DateWizard {
       date.getUTCMonth() !== month - 1 ||
       date.getUTCDate() !== day
     ) {
-      throw new Error(
-        `Invalid date: "${dateString}". The date does not exist in the calendar.`
-      );
+      throw new Error(`Invalid date: "${dateString}". The date does not exist in the calendar.`);
     }
 
     this.timestamp = timestamp;
@@ -43,16 +39,13 @@ class DateWizard {
     return new Date(this.timestamp);
   }
 
-  getString(formatString = "dd-mm-yyyy"): string {
+  getString(formatString = 'dd-mm-yyyy'): string {
     const date = this.toDate();
-    const day = date.getUTCDate().toString().padStart(2, "0");
-    const month = (date.getUTCMonth() + 1).toString().padStart(2, "0");
+    const day = date.getUTCDate().toString().padStart(2, '0');
+    const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
     const year = date.getUTCFullYear().toString();
 
-    return formatString
-      .replaceAll("dd", day)
-      .replaceAll("mm", month)
-      .replaceAll("yyyy", year);
+    return formatString.replaceAll('dd', day).replaceAll('mm', month).replaceAll('yyyy', year);
   }
 
   //Static Methods
@@ -68,15 +61,15 @@ class DateWizard {
     return dateWizard.getString();
   }
 
-  static getString(dateString: string, formatString = "dd-mm-yyyy"): string {
+  static getString(dateString: string, formatString = 'dd-mm-yyyy'): string {
     const dateWizard = new DateWizard(dateString);
     return dateWizard.getString(formatString);
   }
 
-  static getTodayDate = (formatString = "dd-mm-yyyy") => {
+  static getTodayDate = (formatString = 'dd-mm-yyyy') => {
     const hoy = new Date();
-    const dia = String(hoy.getDate()).padStart(2, "0");
-    const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
     const anio = hoy.getFullYear();
     const formatedDate = `${dia}-${mes}-${anio}`;
     const dateWizard = new DateWizard(formatedDate);

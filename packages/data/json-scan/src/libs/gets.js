@@ -1,16 +1,16 @@
-const { isSimpleObject, isArrayOrObject, isEmptyObject } = require("./type-verification")
+const { isSimpleObject, isArrayOrObject, isEmptyObject } = require('./type-verification');
 
-const { removeDuplicates } = require("./remove-duplicates")
+const { removeDuplicates } = require('./remove-duplicates');
 
 function _getTagRecursiveInArray(value, tag) {
-    const deepSearchArr = [];
-    value.forEach(value => {
-        const deepSearch = _getTagRecursive(value, tag);
-        if (deepSearch) {
-            deepSearchArr.push(deepSearch);
-        }
-    })
-    return deepSearchArr;
+  const deepSearchArr = [];
+  value.forEach((value) => {
+    const deepSearch = _getTagRecursive(value, tag);
+    if (deepSearch) {
+      deepSearchArr.push(deepSearch);
+    }
+  });
+  return deepSearchArr;
 }
 
 /**
@@ -21,30 +21,27 @@ function _getTagRecursiveInArray(value, tag) {
  * @returns {Object | null} - An object containing the tag and its containers, or null if not found.
  */
 function _getTagRecursive(searchableObject, tag) {
-    const entries = Object.entries(searchableObject);
+  const entries = Object.entries(searchableObject);
 
-    const newObj = {};
-    entries.forEach(([key, value]) => {
-        if (key === tag) {
-            newObj[key] = searchableObject[key];
-        }
-        else if (isSimpleObject(value)) {
-            const deepSearch = _getTagRecursive(value, tag);
-            if (deepSearch) {
-                newObj[key] = deepSearch;
-            }
-        }
-        else if (Array.isArray(value)) {
-            const deepSearchArr = _getTagRecursiveInArray(value, tag)
-            if (deepSearchArr.length) {
-                newObj[key] = deepSearchArr
-            }
-        }
-    })
+  const newObj = {};
+  entries.forEach(([key, value]) => {
+    if (key === tag) {
+      newObj[key] = searchableObject[key];
+    } else if (isSimpleObject(value)) {
+      const deepSearch = _getTagRecursive(value, tag);
+      if (deepSearch) {
+        newObj[key] = deepSearch;
+      }
+    } else if (Array.isArray(value)) {
+      const deepSearchArr = _getTagRecursiveInArray(value, tag);
+      if (deepSearchArr.length) {
+        newObj[key] = deepSearchArr;
+      }
+    }
+  });
 
-    return isEmptyObject(newObj) ? null : newObj;
+  return isEmptyObject(newObj) ? null : newObj;
 }
-
 
 /**
  * Retrieves objects containing a specified tag within a JSON structure.
@@ -54,77 +51,68 @@ function _getTagRecursive(searchableObject, tag) {
  * @returns {Array} - An array of objects containing the specified tag.
  */
 function getByTag(json, tag) {
-    isArrayOrObject(json);
-    // Array.isArray must be checked first: typeof [] === 'object', so an object-first
-    // branch would swallow root arrays and the array branch would be dead code.
-    if (Array.isArray(json)) {
-        return _getTagRecursiveInArray(json, tag)
+  isArrayOrObject(json);
+  // Array.isArray must be checked first: typeof [] === 'object', so an object-first
+  // branch would swallow root arrays and the array branch would be dead code.
+  if (Array.isArray(json)) {
+    return _getTagRecursiveInArray(json, tag);
+  } else {
+    const result = _getTagRecursive(json, tag);
+    if (result) {
+      return [result];
     }
-    else {
-        const result = _getTagRecursive(json, tag)
-        if (result) {
-            return [result];
-        }
-    }
-    return [];
-
+  }
+  return [];
 }
 
 function getType(element) {
-    if (typeof element != "object") {
-        return typeof element
-    }
-    else if (Array.isArray(element)) {
-        return "array"
-    }
-    else if (element instanceof Date) {
-        return "date"
-    }
-    else if (element === null) {
-        return 'null';
-    }
-    return "object";
+  if (typeof element != 'object') {
+    return typeof element;
+  } else if (Array.isArray(element)) {
+    return 'array';
+  } else if (element instanceof Date) {
+    return 'date';
+  } else if (element === null) {
+    return 'null';
+  }
+  return 'object';
 }
-
-
 
 // Shape of a single array element: nested objects recurse into getShape, while
 // primitives (and other non-objects) report their getType, e.g. "string" / "number".
 // Using getShape on a primitive would do Object.entries(primitive) and yield garbage
 // ({} for numbers, { "0": "string" } for strings).
 function getElementShape(value) {
-    return isSimpleObject(value) ? getShape(value) : getType(value);
+  return isSimpleObject(value) ? getShape(value) : getType(value);
 }
 
 function getShape(obj) {
-    const shape = {}
-    const entries = Object.entries(obj);
-    entries.forEach(([key, value]) => {
-        const type = getType(value);
-        if (type === "object") {
-            shape[key] = getShape(value);
-        }
-        else if (type === "array") {
-            const arrayTypes = value.map(getElementShape);
-            const uniqueTypes = removeDuplicates(arrayTypes);
-            shape[key] = uniqueTypes;
-        }
-        else {
-            shape[key] = type;
-        }
-    })
-    return shape
+  const shape = {};
+  const entries = Object.entries(obj);
+  entries.forEach(([key, value]) => {
+    const type = getType(value);
+    if (type === 'object') {
+      shape[key] = getShape(value);
+    } else if (type === 'array') {
+      const arrayTypes = value.map(getElementShape);
+      const uniqueTypes = removeDuplicates(arrayTypes);
+      shape[key] = uniqueTypes;
+    } else {
+      shape[key] = type;
+    }
+  });
+  return shape;
 }
 
 function getJSONShape(json) {
-    if (isSimpleObject(json)) {
-        return getShape(json)
-    } else if (Array.isArray(json)) {
-        const arrayTypes = json.map(getElementShape)
-        const uniqueTypes = removeDuplicates(arrayTypes);
-        return uniqueTypes;
-    }
-    throw new Error("format not considered")
+  if (isSimpleObject(json)) {
+    return getShape(json);
+  } else if (Array.isArray(json)) {
+    const arrayTypes = json.map(getElementShape);
+    const uniqueTypes = removeDuplicates(arrayTypes);
+    return uniqueTypes;
+  }
+  throw new Error('format not considered');
 }
 
 module.exports = { getByTag, getJSONShape };

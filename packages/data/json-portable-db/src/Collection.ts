@@ -1,4 +1,4 @@
-import type { PersistenceHost, WithId } from "./types.js";
+import type { PersistenceHost, WithId } from './types.js';
 
 /**
  * Typed view over an internal `Map` by `id`.
@@ -33,7 +33,7 @@ export class Collection<T extends WithId> {
   findOne(id: number): T | undefined;
   findOne(predicate: (row: T) => boolean): T | undefined;
   findOne(idOrPredicate: number | ((row: T) => boolean)): T | undefined {
-    if (typeof idOrPredicate === "number") {
+    if (typeof idOrPredicate === 'number') {
       return this.byId.get(idOrPredicate);
     }
     for (const row of this.byId.values()) {

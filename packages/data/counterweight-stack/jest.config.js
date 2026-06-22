@@ -1,5 +1,5 @@
 module.exports = {
-  preset: "ts-jest",
-  testEnvironment: "node",
-  testMatch: ["**/tests/**/*.test.ts", "**/?(*.)+(spec|test).ts"], // Patrón para encontrar
+  preset: 'ts-jest',
+  testEnvironment: 'node',
+  testMatch: ['**/tests/**/*.test.ts', '**/?(*.)+(spec|test).ts'], // Patrón para encontrar
 };

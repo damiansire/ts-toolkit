@@ -1,4 +1,4 @@
-import { cleanText } from "./text";
+import { cleanText } from './text';
 
 /** Outgoing transitions from a single state and the total count of observations. */
 export interface StateData {
@@ -25,10 +25,10 @@ export class TransitionMatrix {
 
   fillTransitionMatrix(text: string): void {
     const cleanedText = this.cleanText(text);
-    if (cleanedText === "") {
+    if (cleanedText === '') {
       return;
     }
-    const words = cleanedText.split(" ");
+    const words = cleanedText.split(' ');
     let prevWord: string | undefined;
     for (const currentWord of words) {
       if (prevWord !== undefined) {

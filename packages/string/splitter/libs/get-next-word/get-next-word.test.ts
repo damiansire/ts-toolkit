@@ -1,13 +1,13 @@
-import { describe, test, expect } from "@jest/globals";
-import { typescriptTestCases } from "./get-next-word.testdata";
-import { getNextWord } from "./get-next-word";
+import { describe, test, expect } from '@jest/globals';
+import { typescriptTestCases } from './get-next-word.testdata';
+import { getNextWord } from './get-next-word';
 
-describe("getNextWord -> Typescript test", () => {
+describe('getNextWord -> Typescript test', () => {
   typescriptTestCases.forEach((testCase) => {
     describe(`${testCase.description}`, () => {
       const options = {
-        breakCharacters: ["{", "}", ";", ":", ",", "=", "+", "(", ")", ".", " "],
-        ignoreCharacters: ["\n", "\t", " "],
+        breakCharacters: ['{', '}', ';', ':', ',', '=', '+', '(', ')', '.', ' '],
+        ignoreCharacters: ['\n', '\t', ' '],
         customRules: [
           {
             open: '"',

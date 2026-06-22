@@ -11,12 +11,12 @@ npm install replace-all-custom
 ## Usage
 
 ```javascript
-const replaceAllCustom = require("replace-all-custom");
+const replaceAllCustom = require('replace-all-custom');
 
-const originalText = "Hello, world! Hello, everyone!";
+const originalText = 'Hello, world! Hello, everyone!';
 const replacements = {
-  from: "Hello",
-  to: "Bye",
+  from: 'Hello',
+  to: 'Bye',
 };
 
 const newText = replaceAllCustom(originalText, replacements);

@@ -1,4 +1,4 @@
-import { deepEqual } from "objects-deep-compare";
+import { deepEqual } from 'objects-deep-compare';
 
 // Interface for defining counterweight rules
 interface CounterweightRule<T> {

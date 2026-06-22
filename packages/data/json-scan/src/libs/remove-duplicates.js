@@ -1,17 +1,17 @@
 function removeDuplicates(array) {
-    const uniqueArray = [];
-    const seenObjects = new Set();
+  const uniqueArray = [];
+  const seenObjects = new Set();
 
-    for (const item of array) {
-        const stringifiedItem = JSON.stringify(item);
+  for (const item of array) {
+    const stringifiedItem = JSON.stringify(item);
 
-        if (!seenObjects.has(stringifiedItem)) {
-            seenObjects.add(stringifiedItem);
-            uniqueArray.push(item);
-        }
+    if (!seenObjects.has(stringifiedItem)) {
+      seenObjects.add(stringifiedItem);
+      uniqueArray.push(item);
     }
+  }
 
-    return uniqueArray;
+  return uniqueArray;
 }
 
-module.exports = { removeDuplicates } 
+module.exports = { removeDuplicates };

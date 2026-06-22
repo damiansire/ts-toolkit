@@ -1,3 +1,3 @@
-import deepEqual from "./deep-compare";
+import deepEqual from './deep-compare';
 
 export { deepEqual };

@@ -12,16 +12,16 @@ This npm package provides two main functions: `loadJSONFile`, `getJSONShape` and
 #### Usage
 
 ```javascript
-const { getJSONShape } = require("json-scan");
+const { getJSONShape } = require('json-scan');
 
 const json = {
-  name: "John",
+  name: 'John',
   age: 30,
   isStudent: true,
-  hobbies: ["reading", "swimming"],
+  hobbies: ['reading', 'swimming'],
   address: {
-    city: "New York",
-    zipCode: "10001",
+    city: 'New York',
+    zipCode: '10001',
   },
 };
 
@@ -52,38 +52,38 @@ This function allows you to search for objects within a JSON structure that cont
 #### Usage
 
 ```javascript
-const { getByTag } = require("json-scan");
+const { getByTag } = require('json-scan');
 
 const json = {
-  name: "Damian",
-  surname: "Sire",
+  name: 'Damian',
+  surname: 'Sire',
   venue: {
-    name: "Google",
-    address: "dummy",
+    name: 'Google',
+    address: 'dummy',
   },
   family: [
     {
-      name: "Person1",
-      surname: "DummySurname",
+      name: 'Person1',
+      surname: 'DummySurname',
       venue: {
-        name: "Place1",
-        address: "Address1",
+        name: 'Place1',
+        address: 'Address1',
       },
       family: [],
     },
     {
-      name: "Person2",
-      surname: "Surname2",
+      name: 'Person2',
+      surname: 'Surname2',
       venue: {
-        name: "Place2",
-        address: "Address2",
+        name: 'Place2',
+        address: 'Address2',
       },
       family: [],
     },
   ],
 };
 
-const tag = "name";
+const tag = 'name';
 const result = getByTag(json, tag);
 ```
 
@@ -119,7 +119,7 @@ This function is used to asynchronously load and parse a JSON file from a specif
 #### Usage
 
 ```javascript
-const { loadJSONFile } = require("json-scan");
+const { loadJSONFile } = require('json-scan');
 
 (async () => {
   try {

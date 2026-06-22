@@ -37,7 +37,7 @@ Import the `deepEqual` function into your project:
 ### ES Modules (Modern TypeScript/JavaScript)
 
 ```typescript
-import { deepEqual } from "objects-deep-compare";
+import { deepEqual } from 'objects-deep-compare';
 
 // Object comparison
 const obj1 = { a: 1, b: { c: 2 } };
@@ -50,9 +50,9 @@ console.log(deepEqual(obj1, obj3)); // -> false
 console.log(deepEqual(obj1, obj4)); // -> false
 
 // Array comparison
-const arr1 = [1, [2, 3], { id: "a" }];
-const arr2 = [1, [2, 3], { id: "a" }];
-const arr3 = [1, [2, 4], { id: "a" }]; // Different element in nested array
+const arr1 = [1, [2, 3], { id: 'a' }];
+const arr2 = [1, [2, 3], { id: 'a' }];
+const arr3 = [1, [2, 4], { id: 'a' }]; // Different element in nested array
 const arr4 = [1, [2, 3]]; // Different length
 
 console.log(deepEqual(arr1, arr2)); // -> true
@@ -61,14 +61,14 @@ console.log(deepEqual(arr1, arr4)); // -> false
 
 // Primitive and null comparison
 console.log(deepEqual(5, 5)); // -> true
-console.log(deepEqual("hello", "hello")); // -> true
+console.log(deepEqual('hello', 'hello')); // -> true
 console.log(deepEqual(true, true)); // -> true
 console.log(deepEqual(null, null)); // -> true
 console.log(deepEqual(undefined, undefined)); // -> true
 
 // Comparison between different types
 console.log(deepEqual(obj1, arr1)); // -> false (object vs array)
-console.log(deepEqual(5, "5")); // -> false (number vs string)
+console.log(deepEqual(5, '5')); // -> false (number vs string)
 console.log(deepEqual({}, null)); // -> false (object vs null)
 console.log(deepEqual([], {})); // -> false (array vs object)
 ```
@@ -76,11 +76,11 @@ console.log(deepEqual([], {})); // -> false (array vs object)
 ### CommonJS (Traditional Node.js)
 
 ```javascript
-const { deepEqual } = require("objects-deep-compare");
+const { deepEqual } = require('objects-deep-compare');
 
 const obj1 = { a: 1, b: { c: 2 } };
 const obj2 = { a: 1, b: { c: 2 } };
-const obj3 = { a: 1, b: "different" };
+const obj3 = { a: 1, b: 'different' };
 
 console.log(deepEqual(obj1, obj2)); // -> true
 console.log(deepEqual(obj1, obj3)); // -> false

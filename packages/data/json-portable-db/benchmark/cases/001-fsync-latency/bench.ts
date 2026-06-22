@@ -1,18 +1,18 @@
-import { join } from "node:path";
-import { tmpdir } from "node:os";
-import { mkdir, rm } from "node:fs/promises";
-import { JsonPortableDB } from "../../../src/index.js";
-import { performance } from "node:perf_hooks";
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { mkdir, rm } from 'node:fs/promises';
+import { JsonPortableDB } from '../../../src/index.js';
+import { performance } from 'node:perf_hooks';
 
 async function runBenchmark(name: string, options: Record<string, unknown> = {}) {
   const dir = join(tmpdir(), `jpdb-bench-${Math.random().toString(16).slice(2)}`);
   await mkdir(dir, { recursive: true });
-  const path = join(dir, "db.json");
+  const path = join(dir, 'db.json');
 
   // @ts-ignore
   const db = new JsonPortableDB({ path, debounceMs: 0, ...options });
   await db.connect();
-  const col = db.collection<{ id: number; v: number }>("data");
+  const col = db.collection<{ id: number; v: number }>('data');
 
   // 1. Insert 50,000 items (out of order)
   const insertStart = performance.now();
@@ -31,15 +31,15 @@ async function runBenchmark(name: string, options: Record<string, unknown> = {})
   console.log(`Flush 50k items : ${(flushEnd - flushStart).toFixed(2)} ms`);
 
   await db.disconnect();
-  await rm(dir, { recursive: true, force: true }).catch(() => { });
+  await rm(dir, { recursive: true, force: true }).catch(() => {});
 }
 
 async function main() {
-  console.log("Starting DB benchmarks...");
-  console.log("Note: This tests standard DB operations.\n");
+  console.log('Starting DB benchmarks...');
+  console.log('Note: This tests standard DB operations.\n');
 
-  await runBenchmark("Default Options (Sort ON, if available)");
-  await runBenchmark("Optimized (sortOnSerialize: false)", { sortOnSerialize: false });
+  await runBenchmark('Default Options (Sort ON, if available)');
+  await runBenchmark('Optimized (sortOnSerialize: false)', { sortOnSerialize: false });
 }
 
 main().catch(console.error);

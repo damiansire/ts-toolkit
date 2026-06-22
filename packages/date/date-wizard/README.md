@@ -21,18 +21,18 @@ npm install date-wizard-pro
 ### Instance Methods:
 
 ```javascript
-import DateWizard from "date-wizard-pro";
+import DateWizard from 'date-wizard-pro';
 
 // Create a DateWizard instance for a specific date (input must be "dd-mm-yyyy")
-const myDate = new DateWizard("25-12-2024"); // Christmas 2024
+const myDate = new DateWizard('25-12-2024'); // Christmas 2024
 
 // Get the formatted date in different ways
 myDate.getString(); // "25-12-2024"
-myDate.getString("dd-mm-yyyy"); // "25-12-2024"
-myDate.getString("mm-dd-yyyy"); // "12-25-2024"
-myDate.getString("dd/mm/yyyy"); // "25/12/2024"
-myDate.getString("mm/dd/yyyy"); // "12/25/2024"
-myDate.getString("yyyy-mm-dd"); // "2024-12-25"
+myDate.getString('dd-mm-yyyy'); // "25-12-2024"
+myDate.getString('mm-dd-yyyy'); // "12-25-2024"
+myDate.getString('dd/mm/yyyy'); // "25/12/2024"
+myDate.getString('mm/dd/yyyy'); // "12/25/2024"
+myDate.getString('yyyy-mm-dd'); // "2024-12-25"
 
 // Modify the date: subtract Days
 const result1 = myDate.subtractDays(10);
@@ -52,21 +52,21 @@ console.log(jsDate); // JavaScript Date object (2024-12-17T00:00:00.000Z)
 ### Static Methods:
 
 ```javascript
-import DateWizard from "date-wizard-pro";
+import DateWizard from 'date-wizard-pro';
 
 // DateWizard.addDays()
 DateWizard.getTodayDate(); // "28-05-2024"
-DateWizard.getTodayDate("mm/dd/yyyy"); // "05/28/2024"
-DateWizard.getTodayDate("mm-dd-yyyy"); // "05-28-2024"
+DateWizard.getTodayDate('mm/dd/yyyy'); // "05/28/2024"
+DateWizard.getTodayDate('mm-dd-yyyy'); // "05-28-2024"
 
 // DateWizard.addDays()
-DateWizard.addDays("25-12-2023", 7); // "01-01-2024"
+DateWizard.addDays('25-12-2023', 7); // "01-01-2024"
 
 // DateWizard.subtractDays()
-const pastDate = DateWizard.subtractDays("25-12-2023", 10); // "15-12-2023"
+const pastDate = DateWizard.subtractDays('25-12-2023', 10); // "15-12-2023"
 
 // DateWizard.getString()
-const formattedDate = DateWizard.getString("25-12-2023", "yyyy-mm-dd"); //"2023-12-25"
+const formattedDate = DateWizard.getString('25-12-2023', 'yyyy-mm-dd'); //"2023-12-25"
 ```
 
 ## API
@@ -106,7 +106,7 @@ This static function allows you to easily retrieve the current date formatted ac
 
 ```javascript
 const today = DateWizard.getTodayDate();
-const usDate = DateWizard.getTodayDate("mm/dd/yyyy");
+const usDate = DateWizard.getTodayDate('mm/dd/yyyy');
 ```
 
 #### `DateWizard.addDays(dateString: string, days: number): string`

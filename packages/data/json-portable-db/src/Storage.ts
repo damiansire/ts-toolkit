@@ -1,12 +1,12 @@
-import { access, copyFile, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import { dirname } from "node:path";
+import { access, copyFile, mkdir, open, readFile, rename, unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { dirname } from 'node:path';
 
 const BACKUP_SLOTS = 5 as const;
 
 /** Narrows an unknown caught value to a Node `ErrnoException` (so reading `.code` is safe). */
 function isErrnoException(err: unknown): err is NodeJS.ErrnoException {
-  return err instanceof Error && "code" in err;
+  return err instanceof Error && 'code' in err;
 }
 
 /**
@@ -24,17 +24,17 @@ export class Storage {
     try {
       await access(this.filePath);
     } catch (err) {
-      if (isErrnoException(err) && err.code === "ENOENT") {
+      if (isErrnoException(err) && err.code === 'ENOENT') {
         return {};
       }
       throw err;
     }
 
-    const buf = await readFile(this.filePath, "utf8");
+    const buf = await readFile(this.filePath, 'utf8');
     const parsed: unknown = JSON.parse(buf);
 
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error("json-portable-db: la raíz del JSON debe ser un objeto");
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('json-portable-db: la raíz del JSON debe ser un objeto');
     }
 
     const out: Record<string, unknown[]> = {};
@@ -59,9 +59,9 @@ export class Storage {
     await mkdir(dir, { recursive: true });
     const body = `${JSON.stringify(payload)}\n`;
 
-    const fh = await open(tmpPath, "wx");
+    const fh = await open(tmpPath, 'wx');
     try {
-      await fh.writeFile(body, "utf8");
+      await fh.writeFile(body, 'utf8');
       await fh.datasync();
     } finally {
       await fh.close();
@@ -86,7 +86,7 @@ export class Storage {
     try {
       await access(this.filePath);
     } catch (err) {
-      if (isErrnoException(err) && err.code === "ENOENT") {
+      if (isErrnoException(err) && err.code === 'ENOENT') {
         return;
       }
       throw err;

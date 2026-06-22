@@ -10,7 +10,7 @@ const generateRandomInteger = (upperBound: number): number => {
  */
 export const getRandomElementArray = <T>(arr: readonly T[]): T => {
   if (arr.length === 0) {
-    throw new Error("getRandomElementArray: el array no puede estar vacío");
+    throw new Error('getRandomElementArray: el array no puede estar vacío');
   }
   const index = generateRandomInteger(arr.length);
   return arr[index] as T;
@@ -21,10 +21,10 @@ export const getRandomElementArray = <T>(arr: readonly T[]): T => {
  * @param probabilityArr Array of objects with 'probability' field
  */
 export const getRandomElementArrayByConditionalProb = <T extends { probability: number }>(
-  probabilityArr: readonly T[]
+  probabilityArr: readonly T[],
 ): T => {
   if (probabilityArr.length === 0) {
-    throw new Error("getRandomElementArrayByConditionalProb: el array no puede estar vacío");
+    throw new Error('getRandomElementArrayByConditionalProb: el array no puede estar vacío');
   }
 
   let acc = 0;

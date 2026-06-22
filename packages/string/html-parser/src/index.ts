@@ -21,14 +21,14 @@ export function isTag(str: string): boolean {
     return false;
   }
   str = str.trim().toLowerCase();
-  if (!str.startsWith("<") || !str.endsWith(">")) {
+  if (!str.startsWith('<') || !str.endsWith('>')) {
     return false;
   }
   // Linear matcher: each attribute group starts with `\s+` and then REQUIRES at
   // least one attribute-name char, so a run of spaces can't be partitioned
   // ambiguously across `*` iterations (the source of the old ReDoS).
-  const attrName = "[(\\[]{0,2}[\\w:.\\-$]+[)\\]]{0,2}";
-  const attrValue = "=\\s*(?:\"[^\"]*\"|'[^']*'|\\{[^}]*\\}|[^'\">\\s]+)";
+  const attrName = '[(\\[]{0,2}[\\w:.\\-$]+[)\\]]{0,2}';
+  const attrValue = '=\\s*(?:"[^"]*"|\'[^\']*\'|\\{[^}]*\\}|[^\'">\\s]+)';
   const tagRegex = new RegExp(`^</?[a-z][\\w-]*(?:\\s+${attrName}(?:${attrValue})?)*\\s*/?>$`);
   return tagRegex.test(str);
 }
@@ -49,26 +49,26 @@ export function isTag(str: string): boolean {
  */
 export function splitHtmlIntoElements(htmlString: string) {
   const allElements: string[] = [];
-  let currentElement = "";
+  let currentElement = '';
   let currentScopeOpenTag = 0;
   let lastTextIndex = -1;
   for (let i = 0; i < htmlString.length; i++) {
     const caracter = htmlString[i];
-    if (caracter === "<") {
+    if (caracter === '<') {
       currentScopeOpenTag++;
       if (currentScopeOpenTag === 1) {
-        if (currentElement !== "") {
+        if (currentElement !== '') {
           lastTextIndex = allElements.push(currentElement) - 1;
         }
-        currentElement = "";
+        currentElement = '';
       }
     }
     currentElement += caracter;
-    if (caracter === ">") {
+    if (caracter === '>') {
       currentScopeOpenTag--;
       if (currentScopeOpenTag === 0) {
         allElements.push(currentElement);
-        currentElement = "";
+        currentElement = '';
         lastTextIndex = -1;
       } else if (currentScopeOpenTag < 0) {
         currentScopeOpenTag = 0;
