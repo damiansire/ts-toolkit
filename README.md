@@ -10,6 +10,7 @@ and each published to npm under its own name. Built and maintained since 2023.
 | Package                    | npm                    | What it does                                                         |
 | -------------------------- | ---------------------- | -------------------------------------------------------------------- |
 | `data/json-scan`           | `json-scan`            | Parse JSON files and report structured information about them        |
+| `data/json-portable-db`    | `json-portable-db`     | File-backed JSON database: memory-first reads (O(1) by `id`), debounced atomic writes |
 | `data/deep-compare`        | `objects-deep-compare` | Deeply compare objects and arrays — tiny, dependency-free            |
 | `data/counterweight-stack` | `counterweight-stack`  | A LIFO stack where popping requires a specific counterweight element |
 
@@ -26,6 +27,12 @@ and each published to npm under its own name. Built and maintained since 2023.
 | Package            | npm               | What it does                               |
 | ------------------ | ----------------- | ------------------------------------------ |
 | `date/date-wizard` | `date-wizard-pro` | Lightweight date manipulation & formatting |
+
+### `probability/`
+
+| Package                    | npm                | What it does                                                      |
+| -------------------------- | ------------------ | ---------------------------------------------------------------- |
+| `probability/markov-chain` | `text-markov-chain` | Generate random text with Markov chains (word-transition probabilities) |
 
 ## Development
 
