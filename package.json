@@ -15,10 +15,14 @@
     "typecheck": "tsc --noEmit -p tsconfig.base.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:types && npm run size && npm run check:packaging"
+    "ci": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:types && npm run size && npm run check:packaging",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "npm run build && changeset publish"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.3",
+    "@changesets/cli": "^2.31.0",
     "@eslint/js": "^9.13.0",
     "@size-limit/file": "^11.2.0",
     "eslint": "^9.13.0",
