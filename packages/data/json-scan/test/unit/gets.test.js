@@ -147,6 +147,23 @@ describe('getByTag', () => {
       expect(result).to.deep.equal([{ venue: { name: 'Lugar1' } }]);
     });
   });
+  describe('arrays con primitivos no producen falsos positivos', () => {
+    it('un tag numerico contra un array de strings devuelve vacio (no indexa caracteres)', () => {
+      const json = { items: ['hello', 'world'] };
+      const result = getByTag(json, '0');
+      expect(result).to.be.an('array').that.is.empty;
+    });
+    it('ignora primitivos y encuentra el tag solo en los objetos del array mixto', () => {
+      const json = { rows: [{ name: 'a' }, 'x', 42, null] };
+      const result = getByTag(json, 'name');
+      expect(result).to.deep.equal([{ rows: [{ name: 'a' }] }]);
+    });
+    it('el tag como clave del objeto sigue devolviendo su valor array', () => {
+      const json = { items: ['hello', 'world'] };
+      const result = getByTag(json, 'items');
+      expect(result).to.deep.equal([{ items: ['hello', 'world'] }]);
+    });
+  });
   describe('se pasa como parametro un objeto simple (anidados)', () => {
     it('un objeto que contiene un array, que contiene un array', () => {
       const json = {

@@ -4,11 +4,19 @@ const { removeDuplicates } = require('./remove-duplicates');
 
 function _getTagRecursiveInArray(value, tag) {
   const deepSearchArr = [];
-  value.forEach((value) => {
-    const deepSearch = _getTagRecursive(value, tag);
-    if (deepSearch) {
-      deepSearchArr.push(deepSearch);
+  value.forEach((element) => {
+    if (isSimpleObject(element)) {
+      const deepSearch = _getTagRecursive(element, tag);
+      if (deepSearch) {
+        deepSearchArr.push(deepSearch);
+      }
+    } else if (Array.isArray(element)) {
+      // Arreglo anidado dentro de un arreglo: aplanar la búsqueda.
+      deepSearchArr.push(..._getTagRecursiveInArray(element, tag));
     }
+    // Primitivos (string/number/etc.) se ignoran: antes se recursaba sobre
+    // ellos y Object.entries('hello') producía índice→carácter, así que un tag
+    // numérico contra un array de strings devolvía datos incorrectos.
   });
   return deepSearchArr;
 }
