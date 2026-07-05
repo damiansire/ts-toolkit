@@ -1,4 +1,4 @@
-import { CounterweightStack } from '../src';
+import { CounterweightStack } from './counterweight-stack';
 
 describe('CounterweightStack', () => {
   it('pushes elements and reports its size', () => {
