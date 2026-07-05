@@ -40,5 +40,17 @@
     "path": "packages/string/splitter/dist/index.js",
     "limit": "1 kB",
     "gzip": true
+  },
+  {
+    "name": "json-portable-db (gzip)",
+    "path": "packages/data/json-portable-db/dist/index.js",
+    "limit": "3.5 kB",
+    "gzip": true
+  },
+  {
+    "name": "text-markov-chain (gzip)",
+    "path": "packages/probability/markov-chain/dist/index.js",
+    "limit": "1 kB",
+    "gzip": true
   }
 ]

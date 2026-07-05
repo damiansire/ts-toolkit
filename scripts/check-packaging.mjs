@@ -44,6 +44,56 @@ for (const cat of readdirSync(packagesDir, { withFileTypes: true })) {
   }
 }
 
+// --- Cobertura de gates estructurales (anti-drift) --------------------------
+// Cada paquete publicable DEBE tener una entrada en .size-limit.json apuntando a
+// su dist y un type-test (type-tests/*.test-d.ts que importe su nombre npm). Sin
+// este chequeo, un paquete nuevo quedaba fuera de `size` y `test:types` con verde
+// falso — justo lo que pasó con json-portable-db y text-markov-chain.
+function checkStructuralCoverage() {
+  const problems = [];
+
+  const sizeLimit = JSON.parse(readFileSync(join(root, '.size-limit.json'), 'utf8'));
+  const sizePaths = sizeLimit.map((e) => String(e.path ?? '').replace(/\\/g, '/'));
+
+  const typeTestsDir = join(root, 'type-tests');
+  const typeTestFiles = readdirSync(typeTestsDir).filter((f) => f.endsWith('.test-d.ts'));
+  const typeTestBlob = typeTestFiles
+    .map((f) => readFileSync(join(typeTestsDir, f), 'utf8'))
+    .join('\n');
+
+  for (const { dir, name } of pkgDirs) {
+    const rel = dir.slice(root.length + 1).replace(/\\/g, '/'); // packages/<cat>/<name>
+    if (!sizePaths.some((p) => p.startsWith(`${rel}/`))) {
+      problems.push(`.size-limit.json no tiene entrada para "${name}" (${rel}/dist)`);
+    }
+    if (!typeTestBlob.includes(`'${name}'`) && !typeTestBlob.includes(`"${name}"`)) {
+      problems.push(`type-tests/ no cubre "${name}" (ningún *.test-d.ts lo importa)`);
+    }
+  }
+
+  if (sizeLimit.length !== pkgDirs.length) {
+    problems.push(
+      `.size-limit.json tiene ${sizeLimit.length} entradas pero hay ${pkgDirs.length} paquetes publicables`,
+    );
+  }
+  if (typeTestFiles.length !== pkgDirs.length) {
+    problems.push(
+      `type-tests/ tiene ${typeTestFiles.length} archivos pero hay ${pkgDirs.length} paquetes publicables`,
+    );
+  }
+
+  if (problems.length > 0) {
+    console.error('\nCobertura estructural INCOMPLETA (size-limit / type-tests):');
+    for (const p of problems) console.error(`  - ${p}`);
+    process.exit(1);
+  }
+  console.log(
+    `Cobertura estructural OK: ${pkgDirs.length} paquetes publicables con size-limit y type-test.`,
+  );
+}
+
+checkStructuralCoverage();
+
 let failed = false;
 for (const { dir, name, pkg } of pkgDirs) {
   console.log(`\n=== ${name} ===`);
