@@ -23,18 +23,27 @@ export const getRandomElementArray = <T>(arr: readonly T[]): T => {
 export const getRandomElementArrayByConditionalProb = <T extends { probability: number }>(
   probabilityArr: readonly T[],
 ): T => {
-  if (probabilityArr.length === 0) {
+  // Desestructurar y validar el primero narrowea a T (T extiende {probability},
+  // nunca es undefined salvo array vacío), así el resto del cuerpo no necesita
+  // non-null assertions (`!`) sobre accesos indexados.
+  const [first, ...rest] = probabilityArr;
+  if (first === undefined) {
     throw new Error('getRandomElementArrayByConditionalProb: el array no puede estar vacío');
   }
 
-  let acc = 0;
-  let index = -1;
-
   const wordPoint = Math.random();
-  while (acc <= wordPoint && index < probabilityArr.length - 1) {
-    index += 1;
-    acc += probabilityArr[index]!.probability;
+  let acc = first.probability;
+  let chosen: T = first;
+  // Devuelve el primer elemento cuya probabilidad acumulada supera el punto
+  // aleatorio; si la suma no lo alcanza (no suman 1), queda el último. Mismo
+  // comportamiento que el barrido por índice previo.
+  for (const item of rest) {
+    if (acc > wordPoint) {
+      break;
+    }
+    chosen = item;
+    acc += item.probability;
   }
 
-  return probabilityArr[index]!;
+  return chosen;
 };
