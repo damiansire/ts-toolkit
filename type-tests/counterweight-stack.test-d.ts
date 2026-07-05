@@ -2,10 +2,11 @@ import { expectTypeOf } from 'expect-type';
 import { CounterweightStack } from 'counterweight-stack';
 import type { CounterweightRule } from 'counterweight-stack';
 
-// CounterweightRule<T> is a generic, exported type.
+// CounterweightRule<T> is a generic, exported type. `counterweights` is a
+// readonly input (the stack never mutates the caller's rule array).
 expectTypeOf<CounterweightRule<number>>().toEqualTypeOf<{
   mainElement: number;
-  counterweights: number[];
+  counterweights: readonly number[];
 }>();
 
 // The element type threads through the whole class via the generic.

@@ -1,5 +1,21 @@
-type DateWizardCtor = typeof import('../src/index');
-type DateWizardInstance = InstanceType<DateWizardCtor>;
+// Tipo ESTRUCTURAL (no `typeof import(...)`): DateWizard tiene un campo privado
+// (`timestamp`), lo que la vuelve nominal — el build de `src` y el de `dist` son
+// tipos distintos e incompatibles entre sí. Un helper compartido que corre contra
+// ambos debe describir la forma PÚBLICA por interfaz, que las dos versiones
+// satisfacen. (Por eso el original usaba `any`; esto lo tipa sin perder el chequeo.)
+interface DateWizardInstance {
+  toDate(): Date;
+  getString(formatString?: string): string;
+  addDays(days: number): string;
+  subtractDays(days: number): string;
+}
+interface DateWizardCtor {
+  new (dateString: string): DateWizardInstance;
+  addDays(dateString: string, days: number): string;
+  subtractDays(dateString: string, days: number): string;
+  getString(dateString: string, formatString?: string): string;
+  getTodayDate(formatString?: string): string;
+}
 
 export const testDateWizard = (DateWizard: DateWizardCtor) => {
   describe('DateWizard', () => {
