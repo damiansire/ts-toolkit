@@ -1,3 +1,11 @@
 node_modules/
 dist/
 *.log
+
+# En un monorepo npm-workspaces el instalador usa SOLO el lockfile raíz; los
+# lockfiles por-paquete son artefactos muertos que inducen a un `npm ci` con un
+# árbol de deps distinto al de CI.
+packages/*/*/package-lock.json
+
+# Datos personales que el demo reescribe en cada corrida (diff espurio).
+demo-db.json
