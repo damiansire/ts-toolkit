@@ -1,15 +1,15 @@
 export interface Rule {
   open: string;
-  closed: string[];
+  closed: readonly string[];
 }
 
 export interface CustomSplitOptions {
   /** Single characters that terminate the current token and are emitted as their own token. */
-  breakCharacters?: string[];
+  breakCharacters?: readonly string[];
   /** Single characters skipped while scanning (e.g. whitespace, newlines, tabs). */
-  ignoreCharacters?: string[];
+  ignoreCharacters?: readonly string[];
   /** Open/close delimiter rules that keep a delimited span (e.g. a quoted string) intact. */
-  customRules: Rule[];
+  customRules: readonly Rule[];
 }
 
 export interface IterationData {

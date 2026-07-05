@@ -8,7 +8,7 @@ export type RuleMap = Map<string, Set<string>>;
  * inherited property name like `constructor` or `toString` can't be mistaken for
  * a rule via the prototype chain.
  */
-export const fromRuleToSet = (rules: Rule[]): RuleMap => {
+export const fromRuleToSet = (rules: readonly Rule[]): RuleMap => {
   const ruleMap: RuleMap = new Map();
 
   rules.forEach((rule) => {

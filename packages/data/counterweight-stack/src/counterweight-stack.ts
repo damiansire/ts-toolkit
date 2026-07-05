@@ -3,7 +3,7 @@ import { deepEqual } from 'objects-deep-compare';
 // Interface for defining counterweight rules
 interface CounterweightRule<T> {
   mainElement: T; // The main element that will be at the top of the stack
-  counterweights: T[]; // List of elements that can act as a counterweight for mainElement
+  counterweights: readonly T[]; // List of elements that can act as a counterweight for mainElement
 }
 
 /**
@@ -14,13 +14,13 @@ interface CounterweightRule<T> {
  */
 class CounterweightStack<T> {
   private items: T[] = [];
-  private rules: CounterweightRule<T>[] = []; // Stores the counterweight rules
+  private rules: readonly CounterweightRule<T>[] = []; // Stores the counterweight rules
 
   /**
    * Creates an instance of CounterweightStack.
    * @param rules An array of rules defining main elements and their counterweights.
    */
-  constructor(rules: CounterweightRule<T>[]) {
+  constructor(rules: readonly CounterweightRule<T>[]) {
     // Deep-copy the rules so external mutation of the caller's array (or its
     // nested counterweights[]) can't change the stack's behavior afterwards.
     this.rules = structuredClone(rules);
