@@ -183,8 +183,33 @@ describe('splitHtmlIntoElements', () => {
       htmlString: '<div> hello >> word </div> xd <<<',
       expectedResult: ['<div>', ' hello >> word ', '</div>', ' xd <<<'],
     },
+    {
+      // Regresión: scope desbalanceado que TERMINA en ">" no debe perder el
+      // contenido acumulado (antes devolvía [] — pérdida total de datos).
+      description: 'unbalanced "<" scope ending in ">" is not silently dropped',
+      htmlString: '<div<span>',
+      expectedResult: ['<div<span>'],
+    },
+    {
+      description: 'loose "<<" run ending in ">" preserves surrounding text',
+      htmlString: 'a << b>',
+      expectedResult: ['a << b>'],
+    },
   ];
   test.each(testCases)('$description', ({ htmlString, expectedResult }) => {
     expect(splitHtmlIntoElements(htmlString)).toEqual(expectedResult);
+  });
+
+  // Invariante fuerte: reensamblar el output SIEMPRE reconstruye el input.
+  // Es la propiedad que el paquete rompía en silencio (contenido descartado).
+  test.each([
+    '<div><p>Hello</p></div>',
+    '<div> hello >> word </div> xd <<<',
+    '<div<span>',
+    'a << b>',
+    'texto suelto <sin cerrar',
+    '  <div>  \n\t<p>Text</p>  </div>  ',
+  ])('round-trip: join(output) === input for %j', (htmlString) => {
+    expect(splitHtmlIntoElements(htmlString).join('')).toBe(htmlString);
   });
 });

@@ -73,13 +73,19 @@ export function splitHtmlIntoElements(htmlString: string) {
       } else if (currentScopeOpenTag < 0) {
         currentScopeOpenTag = 0;
       }
-    } else if (i === htmlString.length - 1) {
-      // "<" sin cerrar: no era un tag, es texto suelto al final
-      if (currentScopeOpenTag > 0 && lastTextIndex !== -1) {
-        allElements[lastTextIndex] += currentElement;
-      } else {
-        allElements.push(currentElement);
-      }
+    }
+  }
+
+  // Flush del remanente: un scope que nunca volvió a 0 (p.ej. "<" sin cerrar, o
+  // markup desbalanceado que termina en ">") deja texto acumulado en
+  // currentElement. Hay que volcarlo SIEMPRE, no solo cuando el último carácter
+  // no es ">", si no se pierde contenido en silencio. Si hay un "<" abierto y un
+  // nodo de texto previo, es texto suelto que se re-anexa; si no, es un nodo propio.
+  if (currentElement !== '') {
+    if (currentScopeOpenTag > 0 && lastTextIndex !== -1) {
+      allElements[lastTextIndex] += currentElement;
+    } else {
+      allElements.push(currentElement);
     }
   }
 
