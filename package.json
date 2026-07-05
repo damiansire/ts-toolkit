@@ -11,7 +11,7 @@
     "test:types": "tsc --noEmit -p tsconfig.type-tests.json",
     "size": "size-limit",
     "check:packaging": "node scripts/check-packaging.mjs",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit -p tsconfig.base.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
