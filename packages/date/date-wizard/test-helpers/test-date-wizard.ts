@@ -1,6 +1,9 @@
-export const testDateWizard = (DateWizard: any) => {
+type DateWizardCtor = typeof import('../src/index');
+type DateWizardInstance = InstanceType<DateWizardCtor>;
+
+export const testDateWizard = (DateWizard: DateWizardCtor) => {
   describe('DateWizard', () => {
-    let wizard: any;
+    let wizard: DateWizardInstance;
 
     beforeAll(() => {
       expect(DateWizard).toBeDefined();
@@ -210,29 +213,24 @@ export const testDateWizard = (DateWizard: any) => {
         });
       });
       describe('DateWizard.getTodayDate()', () => {
-        const today = new Date();
-        const day = String(today.getDate()).padStart(2, '0');
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const year = today.getFullYear();
+        // Reloj fijo (mediodía local, lejos de medianoche) inyectado con fake
+        // timers: el test compara contra literales — no re-implementa la fórmula
+        // de formateo (antes era tautológico) — y no depende de `new Date()`
+        // real (antes flakeaba en el cruce de medianoche).
+        beforeEach(() => {
+          jest.useFakeTimers();
+          jest.setSystemTime(new Date('2024-05-20T12:00:00'));
+        });
+        afterEach(() => {
+          jest.useRealTimers();
+        });
 
-        const formatMap = {
-          'dd-mm-yyyy': `${day}-${month}-${year}`,
-          'mm-dd-yyyy': `${month}-${day}-${year}`,
-          'mm/dd/yyyy': `${month}/${day}/${year}`,
-          'yyyy/mm/dd': `${year}/${month}/${day}`,
-        };
-
-        // Helper function to get the current date in a specific format
-        function getFormattedDate(format: keyof typeof formatMap) {
-          return formatMap[format] || formatMap['dd-mm-yyyy'];
-        }
-
-        const testCases = [
-          { format: 'dd-mm-yyyy', expected: getFormattedDate('dd-mm-yyyy') },
-          { format: 'mm-dd-yyyy', expected: getFormattedDate('mm-dd-yyyy') },
-          { format: 'mm/dd/yyyy', expected: getFormattedDate('mm/dd/yyyy') },
-          { format: 'yyyy/mm/dd', expected: getFormattedDate('yyyy/mm/dd') },
-          { format: undefined, expected: getFormattedDate('dd-mm-yyyy') },
+        const testCases: Array<{ format: string | undefined; expected: string }> = [
+          { format: 'dd-mm-yyyy', expected: '20-05-2024' },
+          { format: 'mm-dd-yyyy', expected: '05-20-2024' },
+          { format: 'mm/dd/yyyy', expected: '05/20/2024' },
+          { format: 'yyyy/mm/dd', expected: '2024/05/20' },
+          { format: undefined, expected: '20-05-2024' },
         ];
 
         testCases.forEach((testCase) => {

@@ -6,10 +6,13 @@ class DateWizard {
       throw new Error(`Invalid date string: "${dateString}". Expected format "dd-mm-yyyy".`);
     }
 
-    const parts = dateString.split('-').map(Number);
-    const day = parts[0]!;
-    const month = parts[1]!;
-    const year = parts[2]!;
+    // El regex ya garantizó exactamente tres grupos numéricos, así que Number()
+    // sobre cada parte nunca es NaN — no hace falta el `!` (non-null assertion),
+    // que el estándar prohíbe en producción.
+    const parts = dateString.split('-');
+    const day = Number(parts[0]);
+    const month = Number(parts[1]);
+    const year = Number(parts[2]);
     const timestamp = Date.UTC(year, month - 1, day);
     const date = new Date(timestamp);
 
