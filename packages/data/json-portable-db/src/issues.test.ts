@@ -8,7 +8,8 @@
  * R6 — Object.assign with heterogeneous shapes deoptimizes V8.
  * R7 — Non-atomicity of rename on Windows.
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import type { FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -91,10 +92,10 @@ describe('R1 — Data loss on unclean shutdown', () => {
     await db.connect();
 
     // The method should exist.
-    expect(typeof (db as any).trapSignals).toBe('function');
+    expect(typeof db.trapSignals).toBe('function');
 
     // Call the method.
-    (db as any).trapSignals();
+    db.trapSignals();
 
     const afterCount = process.listenerCount('SIGTERM');
 
@@ -162,81 +163,81 @@ describe('R2 — Concurrent flush race condition', () => {
     }
   });
 
-  it('two explicit flush() calls run concurrently — second crashes on shared .tmp file', async () => {
+  /**
+   * Instrumenta storage.save para medir el SOLAPAMIENTO real entre invocaciones
+   * y devuelve el máximo de saves simultáneas observado. El invariante de
+   * seguridad ("los flush se serializan, nunca hay dos saves a la vez") es
+   * maxConcurrent === 1; sin el guard `flushing` este valor sube a 2.
+   */
+  function instrumentSaveConcurrency(db: JsonPortableDB, delayMs: number): () => number {
+    const storage = (db as unknown as { storage: Storage }).storage;
+    const originalSave = storage.save.bind(storage);
+    let active = 0;
+    let maxConcurrent = 0;
+    storage.save = async (payload: Record<string, unknown[]>) => {
+      active++;
+      maxConcurrent = Math.max(maxConcurrent, active);
+      try {
+        await new Promise<void>((r) => setTimeout(r, delayMs));
+        await originalSave(payload);
+      } finally {
+        active--;
+      }
+    };
+    return () => maxConcurrent;
+  }
+
+  it('dos flush() concurrentes nunca solapan storage.save() (serializados por el guard)', async () => {
     const path = await tempDbPath();
     cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-
-    // Slow down Storage.save so the race window is wide enough.
-    const storage = (db as unknown as { storage: Storage }).storage;
-    const originalSave = storage.save.bind(storage);
-    storage.save = async (payload: Record<string, unknown[]>) => {
-      // Simulate slow I/O to widen the race window.
-      await new Promise<void>((r) => setTimeout(r, 50));
-      await originalSave(payload);
-    };
+    const maxConcurrent = instrumentSaveConcurrency(db, 50);
 
     const col = db.collection<{ id: number; v: number }>('data');
     col.insert({ id: 1, v: 100 });
 
-    // Fire two flush() calls without awaiting the first — this is the race.
+    // Dispara dos flush() sin await del primero: la carrera que el guard evita.
     const flush1 = db.flush();
-    // Mutate between the two calls so the second flush sees dirty=true.
     await col.upsert(1, { v: 200 });
     const flush2 = db.flush();
 
     const results = await Promise.allSettled([flush1, flush2]);
-
-    // EXPECTED FIX: With a mutex `flushing`, the second flush should
-    // either wait or return cleanly without attempting a concurrent rename
-    // that fails with ENOENT. None should be rejected.
-    const rejections = results.filter((r) => r.status === 'rejected');
-    expect(rejections.length).toBe(0);
+    expect(results.filter((r) => r.status === 'rejected')).toHaveLength(0);
+    // El invariante que discrimina el fix: jamás dos saves en vuelo a la vez.
+    expect(maxConcurrent()).toBe(1);
 
     await db.disconnect();
   });
 
-  it('debounce timer cans trigger flush while a manual flush is in-flight', async () => {
+  it('un timer de debounce que dispara durante un flush manual tampoco solapa saves', async () => {
     const path = await tempDbPath();
     cleanup = join(path, '..');
 
     const db = new JsonPortableDB({ path, debounceMs: 20 });
     await db.connect();
-
-    const storage = (db as unknown as { storage: Storage }).storage;
-    const saveCalls: number[] = [];
-    let saveCounter = 0;
-
-    const originalSave = storage.save.bind(storage);
-    storage.save = async (payload: Record<string, unknown[]>) => {
-      const callId = ++saveCounter;
-      saveCalls.push(callId);
-      // Simulate slow I/O: the debounce timer (20ms) will fire DURING this save.
-      await new Promise<void>((r) => setTimeout(r, 60));
-      await originalSave(payload);
-    };
+    const maxConcurrent = instrumentSaveConcurrency(db, 60);
 
     const col = db.collection<{ id: number; v: number }>('data');
     col.insert({ id: 1, v: 1 });
 
-    // Start a manual flush (takes ~60ms due to monkey-patched save).
+    // Flush manual (~60ms). Mientras corre, otra mutación agenda un debounce (20ms)
+    // que dispara DURANTE el flush en vuelo.
     const manualFlush = db.flush();
-
-    // Meanwhile, mutate again — this schedules a new debounce timer (20ms).
     col.insert({ id: 2, v: 2 });
-
-    // Wait enough for the debounce timer to fire while the manual flush is still running.
     await new Promise<void>((r) => setTimeout(r, 40));
 
-    // Let everything settle.
     await manualFlush.catch(() => {});
-    await new Promise<void>((r) => setTimeout(r, 100));
+    await new Promise<void>((r) => setTimeout(r, 120));
 
-    // BUG: We expect save() to have been called more than once, including
-    // overlapping calls from the manual flush and the debounce timer.
-    expect(saveCalls.length).toBeGreaterThanOrEqual(2);
+    // Aunque el timer dispare en medio, el guard evita el solapamiento.
+    expect(maxConcurrent()).toBe(1);
+
+    // Y ambas mutaciones terminan persistidas (el dirty-loop re-flushea).
+    const raw = await readFile(path, 'utf8');
+    const disk = JSON.parse(raw) as { data: Array<{ id: number }> };
+    expect(disk.data.map((r) => r.id).sort()).toEqual([1, 2]);
 
     await db.disconnect();
   });
@@ -270,9 +271,9 @@ describe('R4 — Missing delete operation', () => {
     expect(col.size).toBe(3);
 
     // Verify that delete exists and works.
-    expect(typeof (col as any).delete).toBe('function');
+    expect(typeof col.delete).toBe('function');
 
-    const deleted = (col as any).delete(2);
+    const deleted = col.delete(2);
     expect(deleted).toBe(true);
 
     expect(col.size).toBe(2);
@@ -281,7 +282,7 @@ describe('R4 — Missing delete operation', () => {
     expect(col.get(3)?.v).toBe('c');
 
     // Deleting non-existent returns false.
-    const deletedFalse = (col as any).delete(99);
+    const deletedFalse = col.delete(99);
     expect(deletedFalse).toBe(false);
 
     await db.disconnect();
@@ -306,8 +307,8 @@ describe('R4 — Missing delete operation', () => {
     }
 
     // Delete items to confirm size shrinks.
-    (col as any).delete(25);
-    (col as any).delete(50);
+    col.delete(25);
+    col.delete(50);
     expect(col.size).toBe(98);
 
     await db.disconnect();
@@ -359,8 +360,8 @@ describe('R5 — serialize() performs O(n log n) sort on every flush', () => {
     const path = await tempDbPath();
     cleanup = join(path, '..');
 
-    // Pass sortOnSerialize: false (default is true)
-    const db = new JsonPortableDB({ path, debounceMs: 10_000, sortOnSerialize: false } as any);
+    // sortOnSerialize es una opción tipada (default true); sin cast a any.
+    const db = new JsonPortableDB({ path, debounceMs: 10_000, sortOnSerialize: false });
     await db.connect();
     const col = db.collection<{ id: number; v: number }>('data');
 
@@ -368,20 +369,16 @@ describe('R5 — serialize() performs O(n log n) sort on every flush', () => {
     col.insert({ id: 2, v: 2 });
     col.insert({ id: 1, v: 1 });
 
-    const sortSpy = vi.spyOn(Array.prototype, 'sort');
-
     await db.flush();
 
-    // The sort should NOT have been called.
-    expect(sortSpy).not.toHaveBeenCalled();
-
-    // The data should be saved in insertion order, not sorted.
+    // Comportamiento observable: con sort desactivado el disco queda en orden de
+    // inserción [2, 1]. Si el sort corriera igual, el orden sería [1, 2]. Esto
+    // discrimina el fix sin espiar Array.prototype.sort global (frágil: cualquier
+    // otro sort dentro de la ventana del flush lo contaminaba).
     const raw = await readFile(path, 'utf8');
     const disk = JSON.parse(raw) as { data: Array<{ id: number }> };
-    const ids = disk.data.map((r) => r.id);
-    expect(ids).toEqual([2, 1]);
+    expect(disk.data.map((r) => r.id)).toEqual([2, 1]);
 
-    sortSpy.mockRestore();
     await db.disconnect();
   });
 });
@@ -475,14 +472,52 @@ describe('R3 — No fsync before rename (documentation test)', () => {
     }
   });
 
-  it('save() calls datasync on a file handle before renaming to ensure durability', async () => {
-    // We cannot spy on ESM native module exports, so we verify the code
-    // by reading the Storage source code and confirming datasync usage.
-    const storageSource = Storage.prototype.save.toString();
+  it('save() llama datasync() en el file handle (comportamiento, no grep del source)', async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, '..');
 
-    // The save method SHOULD contain datasync calls on a file handle
-    // to guarantee flushing internal OS buffers to disk before rename.
-    expect(storageSource).toContain('datasync()');
+    // Todos los FileHandle comparten el prototipo: espiar datasync ahí intercepta
+    // la llamada real que hace Storage.save internamente, sin leer el texto de la
+    // función (que pasaría aunque datasync se renombre o se elimine el fsync).
+    const probePath = `${path}.probe`;
+    const probe = await open(probePath, 'w');
+    const proto = Object.getPrototypeOf(probe) as FileHandle;
+    const datasyncSpy = vi.spyOn(proto, 'datasync'); // spy que llama al original
+    await probe.close();
+    await rm(probePath, { force: true });
+
+    const storage = new Storage(path, false);
+    await storage.save({ items: [{ id: 1 }] });
+
+    expect(datasyncSpy).toHaveBeenCalled();
+    datasyncSpy.mockRestore();
+  });
+
+  it('un fallo de escritura no corrompe el archivo destino existente (write vía tmp)', async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, '..');
+    // Estado válido previo en disco.
+    await writeFile(path, JSON.stringify({ items: [{ id: 1, v: 'original' }] }) + '\n', 'utf8');
+
+    // Forzamos que la escritura falle (disco lleno) interceptando writeFile del
+    // prototipo de FileHandle. Como Storage escribe primero a un .tmp y solo
+    // renombra al final, el destino no puede quedar a medias.
+    const probePath = `${path}.probe`;
+    const probe = await open(probePath, 'w');
+    const proto = Object.getPrototypeOf(probe) as FileHandle;
+    await probe.close();
+    await rm(probePath, { force: true });
+    const writeSpy = vi
+      .spyOn(proto, 'writeFile')
+      .mockRejectedValueOnce(new Error('ENOSPC: disk full'));
+
+    const storage = new Storage(path, false);
+    await expect(storage.save({ items: [{ id: 2, v: 'new' }] })).rejects.toThrow('disk full');
+    writeSpy.mockRestore();
+
+    // El destino sigue teniendo el contenido original completo (nunca in-place).
+    const raw = await readFile(path, 'utf8');
+    expect(JSON.parse(raw)).toEqual({ items: [{ id: 1, v: 'original' }] });
   });
 
   it('save() writes to .tmp and renames — .tmp is consumed atomically', async () => {
@@ -524,8 +559,8 @@ describe('R6 — Object.assign with heterogeneous shapes', () => {
 
     const db = new JsonPortableDB({ path, debounceMs: 10_000 });
     await db.connect();
-    // Use an open type to simulate dynamic patches.
-    const col = db.collection<{ id: number; [key: string]: any }>('items');
+    // Use an open type to simulate dynamic patches (unknown, no `any`).
+    const col = db.collection<{ id: number; [key: string]: unknown }>('items');
 
     col.insert({ id: 1, type: 'base' });
 
@@ -547,9 +582,9 @@ describe('R6 — Object.assign with heterogeneous shapes', () => {
 });
 
 // ---------------------------------------------------------------------------
-// R7 — Non-atomicity of rename on Windows
+// Reemplazo atómico observable (tmp + rename) — comportamiento, no grep del source
 // ---------------------------------------------------------------------------
-describe('R7 — Non-atomicity of rename on Windows', () => {
+describe('save() reemplaza el destino de forma atómica (tmp + rename)', () => {
   let cleanup: string | null = null;
 
   afterEach(async () => {
@@ -559,20 +594,21 @@ describe('R7 — Non-atomicity of rename on Windows', () => {
     }
   });
 
-  it('uses node:fs/promises exact rename without platform-specific atomic workarounds', async () => {
-    const storageSource = Storage.prototype.save.toString();
+  it('sobrescribe contenido previo con el payload completo y no deja .tmp huérfano', async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, '..');
+    await writeFile(path, JSON.stringify({ items: [{ id: 1, v: 'old' }] }) + '\n', 'utf8');
 
-    // Node.js's "rename" maps to MoveFileExW(..., MOVEFILE_REPLACE_EXISTING) on Windows.
-    // In NTFS, this is NOT atomic: there is a small window where neither the new
-    // nor the old file paths exist.
-    //
-    // This test verifies the library DOES NOT attempt a transactional NTFS API or
-    // Windows file-handling workaround (it relies strictly on the default fs.rename).
-    expect(storageSource).toContain('rename');
+    const storage = new Storage(path, false);
+    await storage.save({ items: [{ id: 1, v: 'new' }, { id: 2, v: 'added' }] });
 
-    // We document that there is no Windows specific `rename` workaround.
-    expect(storageSource).not.toContain('MoveFileTransacted');
-    expect(storageSource).not.toContain('CopyFile'); // Used for backups, not atomic replace.
+    // El destino tiene exactamente el payload nuevo (reemplazo completo, no merge/parcial).
+    const raw = await readFile(path, 'utf8');
+    expect(JSON.parse(raw)).toEqual({ items: [{ id: 1, v: 'new' }, { id: 2, v: 'added' }] });
+
+    // No queda ningún .tmp: el rename lo consumió.
+    const files = await readdir(join(path, '..'));
+    expect(files.filter((f) => f.endsWith('.tmp'))).toHaveLength(0);
   });
 });
 
