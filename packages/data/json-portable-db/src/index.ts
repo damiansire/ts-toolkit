@@ -54,7 +54,21 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
   }
 
   notifyError(error: Error): void {
-    this.emit('error', error);
+    // Semántica de Node: emit('error') SIN listener lanza una excepción no
+    // capturada (tumba el proceso host). Como no adjuntar un listener 'error' es
+    // un uso válido de la API, para condiciones esperadas (fila inválida en
+    // disco, id duplicado, fallo de I/O que además se propaga por throw)
+    // degradamos al sink onWarn en vez de crashear: el que sí escucha 'error' lo
+    // sigue recibiendo; el que no, no se cae.
+    if (this.listenerCount('error') > 0) {
+      this.emit('error', error);
+    } else {
+      this.warn(error.message);
+    }
+  }
+
+  private toError(err: unknown): Error {
+    return err instanceof Error ? err : new Error(String(err));
   }
 
   markDirty(): void {
@@ -98,7 +112,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
           this.emit('saved', saved);
         } catch (err) {
           this.dirty = true;
-          this.emit('error', err);
+          this.notifyError(this.toError(err));
           throw err;
         }
       }
@@ -119,7 +133,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
     try {
       disk = await this.storage.load();
     } catch (err) {
-      this.emit('error', err);
+      this.notifyError(this.toError(err));
       throw err;
     }
 
@@ -142,6 +156,13 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
           droppedRecords++;
           continue;
         }
+        if (byId.has(id)) {
+          // Id duplicado en disco: sobrescribir con byId.set perdería la fila
+          // previa en silencio. Se descarta por el mismo canal observable que las
+          // filas inválidas (droppedRecords) en vez de esconder la colisión.
+          droppedRecords++;
+          continue;
+        }
         byId.set(id, rec as unknown);
         totalRecords++;
       }
@@ -150,13 +171,14 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
 
     if (droppedRecords > 0) {
       // The next flush rewrites the file from memory only, so any row we drop here
-      // is lost on disk. Surface it as an observable `error` event (instead of a
-      // silent drop) so the consumer can react before persisting overwrites them.
-      this.emit(
-        'error',
+      // is lost on disk. Surface it via the observable `error` event when there's
+      // a listener (through notifyError, which degrades to onWarn otherwise) so a
+      // corrupt/duplicated disk file no longer crashes a consumer that — validly —
+      // didn't attach an 'error' listener.
+      this.notifyError(
         new Error(
-          `json-portable-db: se descartaron ${droppedRecords} fila(s) sin id numérico finito al conectar; ` +
-            'el próximo flush las eliminará del disco. Asegure que cada fila tenga un `id` numérico.',
+          `json-portable-db: se descartaron ${droppedRecords} fila(s) con id inválido o duplicado al conectar; ` +
+            'el próximo flush las eliminará del disco. Asegure que cada fila tenga un `id` numérico único.',
         ),
       );
     }

@@ -55,7 +55,18 @@ export class Collection<T extends WithId> {
    * Logical atomic update: if it exists, `Object.assign` in-place (without cloning the collection).
    * If it does not exist, creates `{ id, ...patch }` with a single new object (shallow).
    */
-  upsert(id: number, patch: Partial<T>): Promise<void> {
+  upsert(id: number, patch: Partial<Omit<T, 'id'>>): Promise<void> {
+    // El id es la clave del Map y el resto del sistema (serialize por id, connect
+    // re-indexa por row.id) asume clave === row.id. Cambiar el id vía el patch
+    // dejaría la fila bajo una clave que no coincide con su id y desalinearía
+    // memoria y disco en silencio. Por eso el id es inmutable: excluido del tipo
+    // y validado en runtime (por si llega desde JS sin tipos o vía un cast).
+    const patchId = (patch as { id?: unknown }).id;
+    if (patchId !== undefined && patchId !== id) {
+      throw new Error(
+        `json-portable-db: upsert no puede cambiar el id (${id} → ${String(patchId)}) en la colección "${this.name}"; el id es la clave inmutable de la fila.`,
+      );
+    }
     const current = this.byId.get(id);
     if (current !== undefined) {
       // In-place merge: keeps the existing id, doesn't change collection ordering.

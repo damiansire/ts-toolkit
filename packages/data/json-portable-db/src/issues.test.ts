@@ -575,3 +575,98 @@ describe('R7 — Non-atomicity of rename on Windows', () => {
     expect(storageSource).not.toContain('CopyFile'); // Used for backups, not atomic replace.
   });
 });
+
+// ---------------------------------------------------------------------------
+// Invariante clave === row.id: upsert no puede cambiar el id
+// ---------------------------------------------------------------------------
+describe('upsert respeta la inmutabilidad del id (clave === row.id)', () => {
+  let cleanup: string | null = null;
+
+  afterEach(async () => {
+    if (cleanup !== null) {
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
+      cleanup = null;
+    }
+  });
+
+  it('lanza si el patch trae un id distinto de la clave y no muta la fila', async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, '..');
+
+    const db = new JsonPortableDB({ path, debounceMs: 10_000 });
+    await db.connect();
+    const col = db.collection<{ id: number; v: string }>('items');
+    col.insert({ id: 1, v: 'a' });
+
+    // El tipo prohíbe pasar `id`; forzamos el caso runtime (JS sin tipos / cast).
+    const badPatch = { id: 2 } as unknown as Partial<Omit<{ id: number; v: string }, 'id'>>;
+    expect(() => col.upsert(1, badPatch)).toThrow(/no puede cambiar el id/);
+
+    // La fila sigue bajo la clave 1 con su id original.
+    expect(col.get(1)?.id).toBe(1);
+    expect(col.get(2)).toBeUndefined();
+
+    await db.disconnect();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// connect() con ids duplicados en disco: se descartan (no se sobrescriben)
+// ---------------------------------------------------------------------------
+describe('connect() no pierde filas con id duplicado en silencio', () => {
+  let cleanup: string | null = null;
+
+  afterEach(async () => {
+    if (cleanup !== null) {
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
+      cleanup = null;
+    }
+  });
+
+  it('descarta la fila duplicada (gana la primera) y lo reporta por el evento error', async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, '..');
+    await writeFile(
+      path,
+      JSON.stringify({
+        items: [{ id: 1, v: 'first' }, { id: 1, v: 'second' }, { id: 2, v: 'ok' }],
+      }) + '\n',
+      'utf8',
+    );
+
+    const db = new JsonPortableDB({ path, debounceMs: 10_000 });
+    const errors: Error[] = [];
+    db.on('error', (e: Error) => errors.push(e));
+    await db.connect();
+
+    const col = db.collection<{ id: number; v: string }>('items');
+    expect(col.size).toBe(2);
+    expect(col.get(1)?.v).toBe('first'); // la primera gana; la duplicada se descarta
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.message).toContain('1'); // 1 fila descartada
+
+    await db.disconnect();
+  });
+
+  it('SIN listener de error, filas descartadas NO crashean connect (degrada a onWarn)', async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, '..');
+    await writeFile(
+      path,
+      JSON.stringify({ items: [{ id: 1, v: 'ok' }, { v: 'no-id' }] }) + '\n',
+      'utf8',
+    );
+
+    const warnings: string[] = [];
+    const db = new JsonPortableDB({ path, debounceMs: 10_000, onWarn: (m) => warnings.push(m) });
+    // Deliberadamente NO adjuntamos listener 'error': antes, emit('error') sin
+    // listener lanzaba y hacía rechazar connect() (crash del proceso host).
+    await expect(db.connect()).resolves.toBeUndefined();
+    expect(warnings.some((w) => w.includes('descart'))).toBe(true);
+
+    const col = db.collection<{ id: number; v: string }>('items');
+    expect(col.size).toBe(1);
+
+    await db.disconnect();
+  });
+});
