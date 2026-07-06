@@ -571,7 +571,7 @@ describe('R6 — Object.assign with heterogeneous shapes', () => {
     await col.upsert(1, { newField: true, complexMap: { a: 1 } });
 
     const obj = col.get(1);
-    expect(obj?.newField).toBe(true);
+    expect(obj?.['newField']).toBe(true);
 
     // This documents the known behavior (which cannot easily be asserted without v8-profiler extensions):
     // Doing this in a tight loop for 50k items will eventually switch the map elements to
