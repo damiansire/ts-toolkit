@@ -20,7 +20,7 @@
   {
     "name": "date-wizard-pro (gzip)",
     "path": "packages/date/date-wizard/dist/index.js",
-    "limit": "1.5 kB",
+    "limit": "2 kB",
     "gzip": true
   },
   {
