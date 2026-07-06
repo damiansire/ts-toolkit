@@ -17,7 +17,24 @@ export class Storage {
   constructor(
     private readonly filePath: string,
     private readonly backup: boolean,
+    /** Sink for non-fatal, best-effort failures (e.g. backup rotation) so they are observable instead of swallowed. */
+    private readonly onWarn: (message: string) => void = (m) => console.warn(m),
   ) {}
+
+  /**
+   * Best-effort cleanup on a non-critical path: a missing file (ENOENT) is the
+   * expected no-op, but any other failure is surfaced via {@link onWarn} instead
+   * of being swallowed — a boundary that degrades silently is a fellow-standard
+   * violation.
+   */
+  private ignoreMissingElseWarn(operation: string, err: unknown): void {
+    if (isErrnoException(err) && err.code === 'ENOENT') {
+      return;
+    }
+    this.onWarn(
+      `[json-portable-db] ${operation} falló (no fatal, continúo): ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
 
   /** Reads and validates the root JSON; if the file does not exist, returns an empty object. */
   async load(): Promise<Record<string, unknown[]>> {
@@ -74,8 +91,8 @@ export class Storage {
       await rename(tmpPath, this.filePath);
     } catch (err) {
       // Don't leave the orphan tmp behind if the rename/backup step fails.
-      await unlink(tmpPath).catch(() => {
-        /* best-effort cleanup */
+      await unlink(tmpPath).catch((cleanupErr: unknown) => {
+        this.ignoreMissingElseWarn('limpieza del tmp huérfano', cleanupErr);
       });
       throw err;
     }
@@ -93,15 +110,15 @@ export class Storage {
     }
 
     const oldest = `${this.filePath}.bak.${BACKUP_SLOTS}`;
-    await unlink(oldest).catch(() => {
-      /* ignore if it does not exist */
+    await unlink(oldest).catch((err: unknown) => {
+      this.ignoreMissingElseWarn(`baja del backup más viejo (${oldest})`, err);
     });
 
     for (let i = BACKUP_SLOTS - 1; i >= 1; i--) {
       const from = `${this.filePath}.bak.${i}`;
       const to = `${this.filePath}.bak.${i + 1}`;
-      await rename(from, to).catch(() => {
-        /* ignore if from does not exist */
+      await rename(from, to).catch((err: unknown) => {
+        this.ignoreMissingElseWarn(`rotación de backup ${from} → ${to}`, err);
       });
     }
 

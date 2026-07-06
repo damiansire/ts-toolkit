@@ -31,7 +31,7 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
 
   constructor(private readonly options: JsonPortableDBOptions) {
     super();
-    this.storage = new Storage(options.path, options.backup === true);
+    this.storage = new Storage(options.path, options.backup === true, (m) => this.warn(m));
     this.debounceMs = options.debounceMs ?? 200;
     this.boundDisconnect = this.disconnectSync.bind(this);
   }

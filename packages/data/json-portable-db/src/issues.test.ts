@@ -706,3 +706,43 @@ describe('connect() no pierde filas con id duplicado en silencio', () => {
     await db.disconnect();
   });
 });
+
+// ---------------------------------------------------------------------------
+// Boundary observable: un fallo de rotación de backups (no-ENOENT) se reporta
+// vía onWarn en vez de tragarse en silencio (fellow-standard).
+// ---------------------------------------------------------------------------
+describe('rotateBackups reporta fallos no-ENOENT en vez de tragárselos', () => {
+  let cleanup: string | null = null;
+
+  afterEach(async () => {
+    if (cleanup !== null) {
+      await rm(cleanup, { recursive: true, force: true }).catch(() => {});
+      cleanup = null;
+    }
+  });
+
+  it('un unlink del backup más viejo que falla por no-ENOENT avisa por onWarn y el save igual persiste', async () => {
+    const path = await tempDbPath();
+    cleanup = join(path, '..');
+    // Estado válido previo: rotateBackups() sólo corre si el archivo ya existe.
+    await writeFile(path, JSON.stringify({ items: [{ id: 1, v: 'old' }] }) + '\n', 'utf8');
+
+    // Plantamos un DIRECTORIO en el slot más viejo (.bak.5): unlink() sobre un
+    // directorio falla con un error real (EPERM/EISDIR), no ENOENT — el camino
+    // que antes se tragaba en silencio.
+    await mkdir(`${path}.bak.5`, { recursive: true });
+
+    const warnings: string[] = [];
+    const storage = new Storage(path, true, (m) => warnings.push(m));
+
+    // El save NO debe fallar: la rotación es best-effort.
+    await storage.save({ items: [{ id: 1, v: 'new' }] });
+
+    // Pero el fallo de rotación ahora es observable, no silencioso.
+    expect(warnings.some((w) => w.includes('backup más viejo'))).toBe(true);
+
+    // Y el destino quedó con el payload nuevo (el save se completó).
+    const raw = await readFile(path, 'utf8');
+    expect(JSON.parse(raw)).toEqual({ items: [{ id: 1, v: 'new' }] });
+  });
+});
