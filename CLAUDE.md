@@ -55,6 +55,40 @@ strict compiler options; each package only sets `target`/`module`/`outDir`/`root
    `["**/*.css"]` if it imports styles), `files: ["dist"]`, `license: "MIT"`.
 5. `tsconfig.json` extends `../../../tsconfig.base.json`. Run `npm test -w <pkg>` green.
 
+## Estándar nivel mundial
+
+Este repo se **construye contra la barra**, no se audita al final. Todo código nuevo
+nace cumpliendo esto (principios del `fellow-standard` del corpus fragua).
+
+**Principios (el "¿me contratarían?" de un Fellow):**
+
+- **Borrable sin cirugía.** Una feature se elimina sin tocar medio repo. Nada de
+  god-objects ni estado global mutado desde varios módulos.
+- **Los boundaries se observan, no se tragan.** Un fallo en un límite (I/O, backup,
+  parseo) se loguea/mide o se propaga — nunca `.catch(() => {})` mudo. Discriminá el
+  error esperado (p. ej. `ENOENT`) del real.
+- **Tipos honestos.** Cero `any`/`as Type`/`!` en producción. Un cast sobre datos que
+  en runtime son `unknown` (leídos de disco/JSON) exige un type-guard real, no fe.
+- **Tests que gatean.** El test debe **fallar** si se rompe lo que promete su nombre.
+  Nada de test-teatro (grep del source, asserts always-green). Comportamiento, no texto.
+- **Gates que gatean, no que decoran.** Si un gate no puede reprobar, no es un gate.
+
+**Gates duros (todos en `npm run ci` y en el workflow — verde obligatorio):**
+`lint` (eslint `--max-warnings 0`, `consistent-type-imports`) · `lint:deps` (sherif,
+versiones consistentes) · `lint:circular` (dpdm, cero circulares) · `build` →
+`typecheck` (tsc estricto, **build antes de typecheck**) · `test` · `test:types`
+(`*.test-d.ts` por paquete publicable) · `size` (presupuesto gzip) · `check:packaging`
+(publint + attw + gate anti-drift de `scripts/check-packaging.mjs`).
+
+`tsconfig.base.json` es max-estricto: `strict`, `noUncheckedIndexedAccess`,
+`exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`,
+`noImplicitReturns`, `noUnusedLocals/Parameters`.
+
+**Deuda declarada (diferida, no olvidada — un `/fragua adoptar` la cierra):** build
+dual ESM/CJS real (hoy import/require apuntan al mismo CJS) · gate `knip` de dead-code
+(necesita `knip.json` curado) · cobertura 100% como gate · port de `json-scan` a TS
+(hoy es una isla JS-CommonJS sin typecheck) · benchmarks `vitest bench`.
+
 ## Commits
 
 Conventional commits in Spanish (`feat(scope): …`, `fix(…)`, `chore(…)`). No Claude
