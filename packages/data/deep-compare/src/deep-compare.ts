@@ -9,6 +9,13 @@
  * @param objA The first value to compare.
  * @param objB The second value to compare.
  * @returns true if the values are deeply equal, false otherwise.
+ * @example
+ * ```ts
+ * deepEqual({ a: [1, 2], d: new Date(0) }, { a: [1, 2], d: new Date(0) }); // true
+ * deepEqual(new Set([1, 2]), new Set([2, 1])); // true (order-insensitive)
+ * deepEqual(NaN, NaN); // true
+ * deepEqual({ a: 1 }, { a: 2 }); // false
+ * ```
  */
 const deepEqual = (objA: unknown, objB: unknown): boolean => {
   // 1. Strict equality check (reference and primitives).
