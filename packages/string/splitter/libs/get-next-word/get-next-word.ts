@@ -1,4 +1,4 @@
-import { CustomSplitOptions, IterationData } from '../../types';
+import type { CustomSplitOptions, IterationData } from '../../types';
 import { fromRuleToSet } from '../from-rules-to-set/from-rules-to-set';
 
 export const getNextWord = (

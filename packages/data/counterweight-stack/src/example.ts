@@ -1,6 +1,7 @@
 // --- Example Usage ---
 
-import { CounterweightRule, CounterweightStack } from './counterweight-stack';
+import type { CounterweightRule } from './counterweight-stack';
+import { CounterweightStack } from './counterweight-stack';
 
 // (Optional but recommended) Define an interface for the structure of your elements
 interface StackElement {

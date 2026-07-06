@@ -1,5 +1,5 @@
 import { fromRuleToSet } from './from-rules-to-set';
-import { Rule } from '../../types';
+import type { Rule } from '../../types';
 
 describe('fromRuleToSet', () => {
   it('should convert an empty array of rules to an empty RuleMap', () => {

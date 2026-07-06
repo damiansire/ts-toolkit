@@ -1,6 +1,6 @@
 import { expectTypeOf } from 'expect-type';
-import { Collection, JsonPortableDB, Storage } from 'json-portable-db';
-import type { JsonPortableDBOptions, SavedPayload, WithId } from 'json-portable-db';
+import { JsonPortableDB, Storage } from 'json-portable-db';
+import type { JsonPortableDBOptions, SavedPayload, WithId, Collection } from 'json-portable-db';
 
 // The options bag: `path` is a required string.
 expectTypeOf<JsonPortableDBOptions>().toHaveProperty('path').toEqualTypeOf<string>();

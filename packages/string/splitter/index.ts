@@ -1,4 +1,4 @@
-import { CustomSplitOptions, IterationData } from './types';
+import type { CustomSplitOptions, IterationData } from './types';
 import { getNextWord } from './libs/get-next-word/get-next-word';
 
 /**

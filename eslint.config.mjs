@@ -33,6 +33,15 @@ export default tseslint.config(
     },
   },
 
+  // Type-only imports must use `import type` (clearer intent + guarantees the
+  // import is erased at build time, helping tree-shaking).
+  {
+    files: ['**/*.ts'],
+    rules: {
+      '@typescript-eslint/consistent-type-imports': 'error',
+    },
+  },
+
   // Legacy plain-JS package (json-scan) source, authored in CommonJS.
   {
     files: ['**/*.js', '**/*.cjs'],

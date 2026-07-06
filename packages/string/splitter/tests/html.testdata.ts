@@ -1,4 +1,4 @@
-import { TestCases } from './test-type';
+import type { TestCases } from './test-type';
 
 export const htmlTestCases: TestCases = [
   { input: '<div><p>Hello</p></div>', expectedOutput: ['<div>', '<p>', 'Hello', '</p>', '</div>'] },
