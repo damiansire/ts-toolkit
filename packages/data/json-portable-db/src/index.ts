@@ -234,11 +234,14 @@ export class JsonPortableDB extends EventEmitter implements PersistenceHost {
       const cached = this.serializeCache.get(name);
       if (reuse && cached !== undefined && cached.length === map.size) {
         rows = cached;
+      } else if (sort) {
+        // La clave del Map ES el id de la fila (invariante mantenido por
+        // connect/insert/upsert), así que ordenamos por la clave numérica en vez
+        // de castear cada valor `unknown` a WithId para leerle `.id`.
+        rows = [...map.entries()].sort(([idA], [idB]) => idA - idB).map(([, row]) => row);
+        this.serializeCache.set(name, rows);
       } else {
         rows = [...map.values()];
-        if (sort) {
-          rows.sort((a, b) => (a as WithId).id - (b as WithId).id);
-        }
         this.serializeCache.set(name, rows);
       }
       out[name] = rows;
