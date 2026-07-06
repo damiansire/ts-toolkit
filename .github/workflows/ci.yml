@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-test:
-    name: lint · types · build · test · size · packaging
+    name: lint · deps · circular · types · build · test · size · packaging
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -25,6 +25,14 @@ jobs:
       # Gate de estilo/correctitud estatica: ESLint sobre todo el arbol.
       - name: Lint
         run: npm run lint
+
+      # Consistencia de versiones de deps entre workspaces (sherif).
+      - name: Dep versions (sherif)
+        run: npm run lint:deps
+
+      # Gate de imports circulares en los barrels publicos (dpdm).
+      - name: Circular imports (dpdm)
+        run: npm run lint:circular
 
       # Runtime: build every package first — typecheck, type-tests, size and
       # packaging all resolve cross-package imports and dist/ output.

@@ -42,10 +42,10 @@
   "license": "MIT",
   "description": "Lightweight helpers to detect whether a string is an HTML tag and to split an HTML string into its top-level elements and text nodes.",
   "devDependencies": {
-    "@types/jest": "^29.5.12",
+    "@types/jest": "^29.5.14",
     "jest": "^29.7.0",
-    "ts-jest": "^29.2.4",
-    "typescript": "^5.5.4"
+    "ts-jest": "^29.3.2",
+    "typescript": "^5.8.3"
   },
   "dependencies": {
     "ts-node": "^10.9.2"
