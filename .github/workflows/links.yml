@@ -1,0 +1,37 @@
+name: Links
+
+# Valida que los links y badges del README (y demas .md publicos) resuelvan.
+# Previene el drift de badges rotos / URLs muertas en la documentacion.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.github/workflows/links.yml'
+      - '.lycheeignore'
+  pull_request:
+    paths:
+      - '**/*.md'
+      - '.github/workflows/links.yml'
+      - '.lycheeignore'
+  # Chequeo periodico: atrapa links externos que mueren con el tiempo.
+  schedule:
+    - cron: '0 6 * * 1'
+
+jobs:
+  link-check:
+    name: lychee (README + docs)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Link Checker
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Solo la doc publica de cara al usuario. Excluye node_modules por config.
+          args: --no-progress --verbose 'README.md'
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

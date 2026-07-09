@@ -1,0 +1,5 @@
+# Patrones de URL que lychee debe ignorar (regex, uno por linea).
+# Evita falsos positivos por endpoints locales / de ejemplo.
+^https?://localhost
+^https?://127\.0\.0\.1
+^https?://0\.0\.0\.0

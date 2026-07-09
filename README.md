@@ -1,5 +1,8 @@
 # ts-toolkit
 
+[![CI](https://github.com/damiansire/ts-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/damiansire/ts-toolkit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 A cohesive suite of small, tested TypeScript utilities, organized by domain
 and each published to npm under its own name. Built and maintained since 2023.
 
