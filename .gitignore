@@ -9,3 +9,7 @@ packages/*/*/package-lock.json
 
 # Datos personales que el demo reescribe en cada corrida (diff espurio).
 demo-db.json
+
+# Artefactos de Fragua (no versionar)
+_audit/
+_audits/
