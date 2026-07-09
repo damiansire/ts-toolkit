@@ -46,3 +46,16 @@ npm install
 npm run build   # build every package
 npm test        # test every package
 ```
+
+## Quality gates
+
+CI runs on every push, across Node 18/20/22, and every gate must be green:
+
+- **Lint** — ESLint across the whole tree.
+- **Dep versions** ([sherif](https://github.com/pigeonposse/sherif)) — consistent dependency versions across workspaces.
+- **Circular imports** ([dpdm](https://github.com/gishans/dpdm)) — zero circular imports in public barrels.
+- **Build → typecheck** — every package builds first, then strict `tsc` runs against the compiled output.
+- **Test** — unit tests per package.
+- **Type-tests** — `*.test-d.ts` files verify the public API's inferred types.
+- **Bundle-size budget** — gzip size ceiling per package.
+- **Packaging** ([publint](https://publint.dev/) + [attw](https://github.com/arethetypeswrong/arethetypeswrong.github.io)) — correct `exports` maps and resolvable types.
