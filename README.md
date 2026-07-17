@@ -11,20 +11,20 @@ or were unpublished, noted in the npm column below. Built and maintained since 2
 
 ### `data/`
 
-| Package                    | npm                    | What it does                                                         |
-| -------------------------- | ---------------------- | -------------------------------------------------------------------- |
-| `data/json-scan`           | `json-scan`            | Parse JSON files and report structured information about them        |
+| Package                    | npm                    | What it does                                                                          |
+| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| `data/json-scan`           | `json-scan`            | Parse JSON files and report structured information about them                         |
 | `data/json-portable-db`    | `json-portable-db`     | File-backed JSON database: memory-first reads (O(1) by `id`), debounced atomic writes |
-| `data/deep-compare`        | `objects-deep-compare` | Deeply compare objects and arrays — tiny, dependency-free            |
-| `data/counterweight-stack` | `counterweight-stack`  | A LIFO stack where popping requires a specific counterweight element |
+| `data/deep-compare`        | `objects-deep-compare` | Deeply compare objects and arrays — tiny, dependency-free                             |
+| `data/counterweight-stack` | `counterweight-stack`  | A LIFO stack where popping requires a specific counterweight element                  |
 
 ### `string/`
 
-| Package              | npm                      | What it does                                               |
-| -------------------- | ------------------------ | ---------------------------------------------------------- |
-| `string/replace-all` | `replace-all-custom`     | Replace all literal occurrences of a substring in a string |
-| `string/splitter`    | `custom-string-splitter` (not published) | Flexible custom string splitting            |
-| `string/html-parser` | `html-code-parser` (unpublished 2024-06-29) | Extract structured information from HTML in JavaScript |
+| Package              | npm                                         | What it does                                               |
+| -------------------- | ------------------------------------------- | ---------------------------------------------------------- |
+| `string/replace-all` | `replace-all-custom`                        | Replace all literal occurrences of a substring in a string |
+| `string/splitter`    | `custom-string-splitter` (not published)    | Flexible custom string splitting                           |
+| `string/html-parser` | `html-code-parser` (unpublished 2024-06-29) | Extract structured information from HTML in JavaScript     |
 
 ### `date/`
 
@@ -34,8 +34,8 @@ or were unpublished, noted in the npm column below. Built and maintained since 2
 
 ### `probability/`
 
-| Package                    | npm                | What it does                                                      |
-| -------------------------- | ------------------ | ---------------------------------------------------------------- |
+| Package                    | npm                                 | What it does                                                            |
+| -------------------------- | ----------------------------------- | ----------------------------------------------------------------------- |
 | `probability/markov-chain` | `text-markov-chain` (not published) | Generate random text with Markov chains (word-transition probabilities) |
 
 ## Development
