@@ -70,18 +70,21 @@ for (const p of pkgs) {
 }
 
 console.log('\nEstado real en npm por paquete publicable:\n');
-console.log(
-  '  paquete'.padEnd(28) + 'local'.padEnd(10) + 'npm'.padEnd(10) + 'estado',
-);
+console.log('  paquete'.padEnd(28) + 'local'.padEnd(10) + 'npm'.padEnd(10) + 'estado');
 for (const r of results) {
   const npmCol = r.npmVersion ?? '-';
   const flag = r.drift ? '  (DRIFT: local != npm)' : '';
   console.log(
-    `  ${r.name}`.padEnd(28) + `${r.localVersion}`.padEnd(10) + `${npmCol}`.padEnd(10) + `${r.status}${flag}`,
+    `  ${r.name}`.padEnd(28) +
+      `${r.localVersion}`.padEnd(10) +
+      `${npmCol}`.padEnd(10) +
+      `${r.status}${flag}`,
   );
 }
 
-const notPublished = results.filter((r) => r.status === 'not-published' || r.status === 'unpublished');
+const notPublished = results.filter(
+  (r) => r.status === 'not-published' || r.status === 'unpublished',
+);
 const drifted = results.filter((r) => r.drift);
 
 if (notPublished.length > 0) {
@@ -99,7 +102,9 @@ if (drifted.length > 0) {
 }
 
 if (hadNetworkError) {
-  console.error('\nFalló el chequeo de red para uno o mas paquetes (ver "check-failed" arriba). Reintenta.');
+  console.error(
+    '\nFalló el chequeo de red para uno o mas paquetes (ver "check-failed" arriba). Reintenta.',
+  );
   process.exit(1);
 }
 
