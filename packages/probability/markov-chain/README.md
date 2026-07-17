@@ -12,6 +12,10 @@ This npm library, `text-markov-chain`, empowers you to generate creative and ran
 
 ## Installation
 
+> **Not published to npm.** `text-markov-chain` has no release on the npm
+> registry (`npm view text-markov-chain` returns 404). Install from a git
+> checkout or a local tarball if you need it.
+
 ```bash
 npm install text-markov-chain
 ```
@@ -225,7 +229,7 @@ npm run build-test
 
 ## License
 
-ISC
+MIT
 
 ## Author
 
@@ -233,4 +237,4 @@ Damian Sire <damiansirecontacto@gmail.com> (https://damiansire.com)
 
 ## Repository
 
-https://github.com/damiansire/text-markov-chain
+https://github.com/damiansire/ts-toolkit/tree/main/packages/probability/markov-chain

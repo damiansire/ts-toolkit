@@ -5,6 +5,11 @@ HTML string into its top-level elements and text nodes.
 
 ## Install
 
+> **Not currently on npm.** `html-code-parser` was published and later
+> unpublished from the registry (2024-06-29); `npm view html-code-parser`
+> returns 404 today. Install from a git checkout or a local tarball until it
+> is republished.
+
 ```bash
 npm install html-code-parser
 ```

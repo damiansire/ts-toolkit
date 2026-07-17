@@ -2,7 +2,7 @@
   "name": "ts-toolkit",
   "private": true,
   "packageManager": "npm@11.13.0",
-  "description": "A cohesive, tested suite of TypeScript utilities — string, data and date helpers, each published to npm under its own name.",
+  "description": "A cohesive, tested suite of TypeScript utilities: string, data and date helpers, most published to npm under their own name.",
   "workspaces": [
     "packages/*/*"
   ],
@@ -14,6 +14,7 @@
     "bench:size": "node scripts/benchmarks/bundle-size.mjs",
     "bench:perf": "node scripts/benchmarks/performance.mjs",
     "check:packaging": "node scripts/check-packaging.mjs",
+    "check:npm-published": "node scripts/check-npm-published.mjs",
     "lint": "eslint . --max-warnings 0",
     "lint:deps": "sherif",
     "lint:circular": "dpdm --no-warning --no-tree --exit-code circular:1 \"packages/*/*/src/index.ts\"",
