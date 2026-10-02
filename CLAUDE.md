@@ -58,9 +58,10 @@ strict compiler options; each package only sets `target`/`module`/`outDir`/`root
 ## Estándar nivel mundial
 
 Este repo se **construye contra la barra**, no se audita al final. Todo código nuevo
-nace cumpliendo esto (principios del `fellow-standard` del corpus fragua).
+nace cumpliendo esto. El criterio es el de un revisor senior externo que abre el repo
+por primera vez y juzga si lo mantendría tal cual.
 
-**Principios (el "¿me contratarían?" de un Fellow):**
+**Principios:**
 
 - **Borrable sin cirugía.** Una feature se elimina sin tocar medio repo. Nada de
   god-objects ni estado global mutado desde varios módulos.
@@ -84,7 +85,7 @@ versiones consistentes) · `lint:circular` (dpdm, cero circulares) · `build` �
 `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitOverride`,
 `noImplicitReturns`, `noUnusedLocals/Parameters`.
 
-**Deuda declarada (diferida, no olvidada — un `/fragua adoptar` la cierra):** build
+**Deuda declarada (diferida, no olvidada):** build
 dual ESM/CJS real (hoy import/require apuntan al mismo CJS) · gate `knip` de dead-code
 (necesita `knip.json` curado) · cobertura 100% como gate · port de `json-scan` a TS
 (hoy es una isla JS-CommonJS sin typecheck) · benchmarks `vitest bench`.
