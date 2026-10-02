@@ -53,8 +53,8 @@ npm test        # test every package
 CI runs on every push, across Node 18/20/22, and every gate must be green:
 
 - **Lint** — ESLint across the whole tree.
-- **Dep versions** ([sherif](https://github.com/pigeonposse/sherif)) — consistent dependency versions across workspaces.
-- **Circular imports** ([dpdm](https://github.com/gishans/dpdm)) — zero circular imports in public barrels.
+- **Dep versions** ([sherif](https://github.com/QuiiBz/sherif)) — consistent dependency versions across workspaces.
+- **Circular imports** ([dpdm](https://github.com/acrazing/dpdm)) — zero circular imports in public barrels.
 - **Build → typecheck** — every package builds first, then strict `tsc` runs against the compiled output.
 - **Test** — unit tests per package.
 - **Type-tests** — `*.test-d.ts` files verify the public API's inferred types.
