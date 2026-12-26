@@ -63,4 +63,13 @@ describe('loadJSONFile', () => {
       );
     }
   });
+
+  it('debería conservar el error original como causa', async () => {
+    await expect(loadJSONFile('./test/mocks/validity/non-existent.json')).rejects.toMatchObject({
+      cause: { code: 'ENOENT' },
+    });
+    await expect(loadJSONFile('./test/mocks/validity/invalid.json')).rejects.toMatchObject({
+      cause: { name: 'SyntaxError' },
+    });
+  });
 });

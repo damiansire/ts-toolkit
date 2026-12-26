@@ -12,7 +12,7 @@ async function loadJSONFile(filePath) {
     });
     return JSON.parse(data);
   } catch (error) {
-    throw new Error(`Error loading the JSON file. ${error.message}`);
+    throw new Error(`Error loading the JSON file. ${error.message}`, { cause: error });
   }
 }
 
