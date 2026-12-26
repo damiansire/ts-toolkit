@@ -12,7 +12,7 @@ import { mkdir, open, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { JsonPortableDB } from './index.js';
 import { Storage } from './Storage.js';
 
@@ -482,7 +482,7 @@ describe('R3 — No fsync before rename (documentation test)', () => {
     const probePath = `${path}.probe`;
     const probe = await open(probePath, 'w');
     const proto = Object.getPrototypeOf(probe) as FileHandle;
-    const datasyncSpy = vi.spyOn(proto, 'datasync'); // spy que llama al original
+    const datasyncSpy = jest.spyOn(proto, 'datasync'); // spy que llama al original
     await probe.close();
     await rm(probePath, { force: true });
 
@@ -507,7 +507,7 @@ describe('R3 — No fsync before rename (documentation test)', () => {
     const proto = Object.getPrototypeOf(probe) as FileHandle;
     await probe.close();
     await rm(probePath, { force: true });
-    const writeSpy = vi
+    const writeSpy = jest
       .spyOn(proto, 'writeFile')
       .mockRejectedValueOnce(new Error('ENOSPC: disk full'));
 

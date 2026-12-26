@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { JsonPortableDB } from './index.js';
 
 async function tempDbPath(): Promise<string> {
@@ -50,7 +50,7 @@ describe('JsonPortableDB', () => {
     const path = await tempDbPath();
     cleanup = join(path, '..');
     const db = new JsonPortableDB({ path, backup: false, debounceMs: 10_000 });
-    const saved = vi.fn();
+    const saved = jest.fn();
     db.on('saved', saved);
     await db.connect();
     db.collection<{ id: number; name: string; status: string }>('repos').insert({
@@ -71,7 +71,7 @@ describe('JsonPortableDB', () => {
     const path = await tempDbPath();
     cleanup = join(path, '..');
     const db = new JsonPortableDB({ path, debounceMs: 40 });
-    const saved = vi.fn();
+    const saved = jest.fn();
     db.on('saved', saved);
     await db.connect();
     const col = db.collection<{ id: number; v: number }>('n');

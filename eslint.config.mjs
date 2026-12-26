@@ -66,7 +66,7 @@ export default tseslint.config(
     },
   },
 
-  // TypeScript test files (jest/vitest). Tests may use `any` and internal casts.
+  // TypeScript test files (jest). Tests may use `any` and internal casts.
   {
     files: [
       '**/*.spec.ts',
