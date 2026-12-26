@@ -1,25 +1,24 @@
-const { expect } = require('chai');
 const { getByTag, getJSONShape } = require('../../src/libs/gets');
 
 describe('getByTag', () => {
   describe('se pasa como parametro algo que no es un objeto o una date', () => {
     it('lanza un error si se pasa un string', () => {
-      expect(() => getByTag('Damian', 'name')).to.throw(
+      expect(() => getByTag('Damian', 'name')).toThrow(
         'An object or array was expected, but received a string',
       );
     });
     it('lanza un error si se pasa un number', () => {
-      expect(() => getByTag(42, 'name')).to.throw(
+      expect(() => getByTag(42, 'name')).toThrow(
         'An object or array was expected, but received a number',
       );
     });
     it('lanza un error si se pasa una date', () => {
-      expect(() => getByTag(new Date(), 'name')).to.throw(
+      expect(() => getByTag(new Date(), 'name')).toThrow(
         'An object or array was expected, but received a Date',
       );
     });
     it('lanza un error legible si se pasa null', () => {
-      expect(() => getByTag(null, 'name')).to.throw(
+      expect(() => getByTag(null, 'name')).toThrow(
         'An object or array was expected, but received null',
       );
     });
@@ -28,13 +27,12 @@ describe('getByTag', () => {
     it('Si el atributo no esta, se devuelve un array vacio', () => {
       const json = { name: 'Damian' };
       const result = getByTag(json, 'surname');
-      expect(result).to.be.an('array').that.is.empty;
+      expect(result).toStrictEqual([]);
     });
     it('Si el atributo  aparece una sola vez, se devuelve un array con un objeto que es ese atributo y el valor', () => {
       const json = { name: 'Damian' };
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.has.lengthOf(1);
-      expect(result[0]).to.deep.equal({ name: 'Damian' });
+      expect(result).toStrictEqual([{ name: 'Damian' }]);
     });
     it('Si el atributo aparece varias veces, se devuelve un array con un objeto que contiene el atributo y sus contenedores', () => {
       const json = {
@@ -62,8 +60,7 @@ describe('getByTag', () => {
         },
       };
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.has.lengthOf(1);
-      expect(result[0]).to.deep.equal(expectedJson);
+      expect(result).toStrictEqual([expectedJson]);
     });
     it('Cuando el atributo anidado se encuentra en un array, se devuelve el array que contiene los atributos anidados', () => {
       const json = {
@@ -115,8 +112,7 @@ describe('getByTag', () => {
         ],
       };
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.has.lengthOf(1);
-      expect(result[0]).to.deep.equal(expectedJson);
+      expect(result).toStrictEqual([expectedJson]);
     });
   });
   describe('se pasa como parametro un array de nivel raiz', () => {
@@ -126,42 +122,39 @@ describe('getByTag', () => {
         { name: 'Persona2', surname: 'Apellido2' },
       ];
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.has.lengthOf(2);
-      expect(result).to.deep.equal([{ name: 'Persona1' }, { name: 'Persona2' }]);
+      expect(result).toStrictEqual([{ name: 'Persona1' }, { name: 'Persona2' }]);
     });
     it('omite los elementos del array raiz que no contienen el tag', () => {
       const json = [{ name: 'Persona1' }, { surname: 'Apellido2' }];
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.has.lengthOf(1);
-      expect(result).to.deep.equal([{ name: 'Persona1' }]);
+      expect(result).toStrictEqual([{ name: 'Persona1' }]);
     });
     it('devuelve un array vacio si ningun elemento del array raiz tiene el tag', () => {
       const json = [{ surname: 'Apellido1' }, { age: 30 }];
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.is.empty;
+      expect(result).toStrictEqual([]);
     });
     it('encuentra tags anidados dentro de los elementos del array raiz', () => {
       const json = [{ venue: { name: 'Lugar1', address: 'Dir1' } }];
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.has.lengthOf(1);
-      expect(result).to.deep.equal([{ venue: { name: 'Lugar1' } }]);
+      expect(result).toStrictEqual([{ venue: { name: 'Lugar1' } }]);
     });
   });
   describe('arrays con primitivos no producen falsos positivos', () => {
     it('un tag numerico contra un array de strings devuelve vacio (no indexa caracteres)', () => {
       const json = { items: ['hello', 'world'] };
       const result = getByTag(json, '0');
-      expect(result).to.be.an('array').that.is.empty;
+      expect(result).toStrictEqual([]);
     });
     it('ignora primitivos y encuentra el tag solo en los objetos del array mixto', () => {
       const json = { rows: [{ name: 'a' }, 'x', 42, null] };
       const result = getByTag(json, 'name');
-      expect(result).to.deep.equal([{ rows: [{ name: 'a' }] }]);
+      expect(result).toStrictEqual([{ rows: [{ name: 'a' }] }]);
     });
     it('el tag como clave del objeto sigue devolviendo su valor array', () => {
       const json = { items: ['hello', 'world'] };
       const result = getByTag(json, 'items');
-      expect(result).to.deep.equal([{ items: ['hello', 'world'] }]);
+      expect(result).toStrictEqual([{ items: ['hello', 'world'] }]);
     });
   });
   describe('se pasa como parametro un objeto simple (anidados)', () => {
@@ -225,8 +218,7 @@ describe('getByTag', () => {
         ],
       };
       const result = getByTag(json, 'name');
-      expect(result).to.be.an('array').that.has.lengthOf(1);
-      expect(result[0]).to.deep.equal(expectedJson);
+      expect(result).toStrictEqual([expectedJson]);
     });
   });
 });
@@ -246,7 +238,7 @@ describe('getJSONShape', () => {
       family: [],
     };
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('si es un objeto simple, con objetos anidados, devuelve tambien el tipo de sus objetos', () => {
@@ -271,7 +263,7 @@ describe('getJSONShape', () => {
       family: [],
     };
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('si es un objeto que contiene arrays con elemento del mismo tipo, devuelve el tipo de los elementos del array', () => {
@@ -318,7 +310,7 @@ describe('getJSONShape', () => {
       ],
     };
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('si es un objeto que contiene arrays con elemento de diferente tipo, devuelve el tipo de los elementos del array', () => {
@@ -361,40 +353,40 @@ describe('getJSONShape', () => {
       ],
     };
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('lanza un Error legible (no un TypeError crudo) si se pasa null', () => {
-    expect(() => getJSONShape(null)).to.throw(Error);
-    expect(() => getJSONShape(null)).to.not.throw('Cannot convert undefined or null to object');
+    expect(() => getJSONShape(null)).toThrow(Error);
+    expect(() => getJSONShape(null)).not.toThrow('Cannot convert undefined or null to object');
   });
 
   it('si un objeto contiene un array de strings, devuelve ["string"]', () => {
     const json = { tags: ['a', 'b', 'c'] };
     const expectedJson = { tags: ['string'] };
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('si un objeto contiene un array de numbers, devuelve ["number"]', () => {
     const json = { ids: [1, 2, 3] };
     const expectedJson = { ids: ['number'] };
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('si un objeto contiene un array mixto de primitivos y objetos, devuelve los tipos/formas unicos', () => {
     const json = { mixed: ['a', 1, { x: 2 }] };
     const expectedJson = { mixed: ['string', 'number', { x: 'number' }] };
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('si la raiz es un array de primitivos, devuelve los tipos unicos', () => {
     const json = ['a', 'b', 1, 2];
     const expectedJson = ['string', 'number'];
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 
   it('Si es un array de objetos, devuelve las formas de los objetos que no se repiten', () => {
@@ -427,6 +419,6 @@ describe('getJSONShape', () => {
     ];
 
     const result = getJSONShape(json);
-    expect(result).to.deep.equal(expectedJson);
+    expect(result).toStrictEqual(expectedJson);
   });
 });

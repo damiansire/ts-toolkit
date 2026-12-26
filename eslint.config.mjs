@@ -86,8 +86,7 @@ export default tseslint.config(
     },
   },
 
-  // JavaScript test files (json-scan uses jest + chai). chai assertions are
-  // intentionally expression statements; jest provides describe/it/expect.
+  // JavaScript test files (json-scan): jest provides describe/it/expect.
   {
     files: ['**/*.test.js'],
     languageOptions: {
@@ -96,8 +95,6 @@ export default tseslint.config(
     },
     rules: {
       'no-redeclare': 'off',
-      'no-unused-expressions': 'off',
-      '@typescript-eslint/no-unused-expressions': 'off',
       '@typescript-eslint/no-require-imports': 'off',
     },
   },
