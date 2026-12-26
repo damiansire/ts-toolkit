@@ -46,10 +46,10 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "@types/node": "^22.15.2",
+    "@types/node": "^22.20.8",
     "knip": "^5.46.0",
-    "oxfmt": "^0.44.0",
-    "oxlint": "^1.59.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "typescript": "^5.8.3",
     "vitest": "^3.1.1"
   },
