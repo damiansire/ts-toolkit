@@ -50,7 +50,7 @@ npm test        # test every package
 
 ## Quality gates
 
-CI runs on every push, across Node 18/20/22, and every gate must be green:
+CI runs on every push, across Node 22/24, and every gate must be green:
 
 - **Lint** — ESLint across the whole tree.
 - **Dep versions** ([sherif](https://github.com/QuiiBz/sherif)) — consistent dependency versions across workspaces.
