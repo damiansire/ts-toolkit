@@ -1,0 +1,78 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Majors come one per pull request, so the default of 5 would let a few
+    # pending ones block every other update.
+    open-pull-requests-limit: 10
+    # The packages here are published. This leaves the ranges in `dependencies` and
+    # `peerDependencies` alone unless a new version falls outside them, so a
+    # routine update does not change what users install.
+    versioning-strategy: increase-if-necessary
+    groups:
+      # ts-jest and the types follow the major of jest.
+      jest:
+        patterns:
+          - jest
+          - ts-jest
+          - '@jest/*'
+          - '@types/jest'
+      # Each vitest package pins the exact version of the others as a peer.
+      vitest:
+        patterns:
+          - vitest
+          - '@vitest/*'
+      # @eslint/js 10 has a peer dependency on eslint ^10, and typescript-eslint
+      # declares which majors of eslint it accepts.
+      eslint:
+        patterns:
+          - eslint
+          - '@eslint/js'
+          - typescript-eslint
+          - '@typescript-eslint/*'
+      # @size-limit/file asks for the exact version of size-limit.
+      size-limit:
+        patterns:
+          - size-limit
+          - '@size-limit/*'
+      # Without majors: one that cannot go in yet would hold back the rest.
+      # `patterns` is needed: Dependabot puts a group without it ahead of the
+      # wildcards above, and this one would take their packages.
+      dev-dependencies:
+        dependency-type: development
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # typescript-eslint 8 requires typescript <6.1.0, so `npm ci` fails with
+      # TypeScript 7. Remove this once its peer range accepts it:
+      #   npm view typescript-eslint peerDependencies.typescript
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # These types follow the Node versions that CI runs, not the newest one:
+      # with newer types, code that calls an API missing there still compiles.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
