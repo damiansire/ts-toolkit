@@ -86,13 +86,13 @@ export default tseslint.config(
     },
   },
 
-  // JavaScript test files (json-scan uses mocha + chai). chai assertions are
-  // intentionally expression statements; mocha/chai provide describe/it/expect.
+  // JavaScript test files (json-scan uses jest + chai). chai assertions are
+  // intentionally expression statements; jest provides describe/it/expect.
   {
     files: ['**/*.test.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.mocha },
+      globals: { ...globals.node, ...globals.jest },
     },
     rules: {
       'no-redeclare': 'off',
