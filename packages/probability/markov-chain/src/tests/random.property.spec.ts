@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import { getRandomElementArray, getRandomElementArrayByConditionalProb } from '../libs/random';
 
@@ -16,8 +16,8 @@ const SAMPLES = 5000;
 const TOLERANCE = 0.05; // 5 puntos porcentuales, holgado para 5000 muestras
 
 describe('getRandomElementArrayByConditionalProb — convergencia empírica', () => {
-  it('la frecuencia de cada elemento converge a su probabilidad teórica', () => {
-    fc.assert(
+  it('la frecuencia de cada elemento converge a su probabilidad teórica', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.integer({ min: 1, max: 20 }), { minLength: 2, maxLength: 6 }), (weights) => {
         const total = weights.reduce((sum, weight) => sum + weight, 0);
         const items = weights.map((weight, index) => ({ probability: weight / total, index }));
@@ -39,8 +39,8 @@ describe('getRandomElementArrayByConditionalProb — convergencia empírica', ()
 });
 
 describe('getRandomElementArray — convergencia empírica a distribución uniforme', () => {
-  it('cada elemento del array es elegido con frecuencia ~1/n', () => {
-    fc.assert(
+  it('cada elemento del array es elegido con frecuencia ~1/n', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 2, max: 8 }), (n) => {
         const arr = Array.from({ length: n }, (_, index) => index);
         const expected = 1 / n;
