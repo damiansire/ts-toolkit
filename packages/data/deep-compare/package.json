@@ -50,7 +50,7 @@
   "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/deep-compare#readme",
   "devDependencies": {
     "@types/node": "^22.20.8",
-    "rimraf": "^5.0.0",
+    "rimraf": "^6.1.6",
     "typescript": "^5.8.3"
   }
 }
