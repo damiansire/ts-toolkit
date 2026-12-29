@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JsonPortableDB } from './index.js';
+import { Storage } from './Storage.js';
 
 async function tempDbPath(): Promise<string> {
   const dir = join(tmpdir(), `jpdb-${process.pid}-${Math.random().toString(16).slice(2)}`);
@@ -70,6 +71,7 @@ describe('JsonPortableDB', () => {
   it('debounce groups writes (a single save after several mutations)', async () => {
     const path = await tempDbPath();
     cleanup = join(path, '..');
+    const writes = vi.spyOn(Storage.prototype, 'save');
     const db = new JsonPortableDB({ path, debounceMs: 40 });
     const saved = vi.fn();
     db.on('saved', saved);
@@ -78,12 +80,12 @@ describe('JsonPortableDB', () => {
     col.insert({ id: 1, v: 1 });
     col.insert({ id: 2, v: 2 });
     expect(saved).not.toHaveBeenCalled();
-    // Wait well past the 40ms debounce window. The margin is generous on purpose:
-    // under parallel test load the debounce timer itself can be scheduled late,
-    // and a tight wait made this assertion flaky.
-    await new Promise<void>((resolve) => setTimeout(resolve, 200));
-    expect(saved).toHaveBeenCalledTimes(1);
+    // Wait for the save and not for a fixed time: a busy machine writes the file late.
+    await vi.waitFor(() => expect(saved).toHaveBeenCalled(), { timeout: 4_000 });
     await db.disconnect();
+    // Count the writes that started: a second one could still be on its way to the disk.
+    expect(writes).toHaveBeenCalledTimes(1);
+    writes.mockRestore();
   });
 
   it('findOne by id is O(1) syntactically via overload', async () => {
