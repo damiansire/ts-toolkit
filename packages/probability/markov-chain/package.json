@@ -63,7 +63,7 @@
     "@types/node": "^22.20.8",
     "fast-check": "^5.0.1",
     "jest": "^30.5.2",
-    "ts-jest": "^29.4.15",
+    "ts-jest": "^29.4.16",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.3"
   }
