@@ -41,7 +41,7 @@
   "homepage": "https://github.com/damiansire/ts-toolkit/tree/main/packages/data/json-scan#readme",
   "devDependencies": {
     "jest": "^30.5.2",
-    "rimraf": "^6.1.6",
+    "rimraf": "^6.1.7",
     "typescript": "^5.8.3"
   }
 }
